@@ -14,6 +14,9 @@
   ],
   "icon": "mach_128.png",
   "main": "./extension.js",
+  "scripts": {
+    "test": "vscode-tmgrammar-test \"test/grammar/**/*.mach\""
+  },
   "contributes": {
     "languages": [
       {
@@ -47,5 +50,8 @@
   "bugs": {
     "url": "https://github.com/briar-systems/mach-vscode/issues"
   },
-  "homepage": "https://github.com/briar-systems/mach-vscode#readme"
+  "homepage": "https://github.com/briar-systems/mach-vscode#readme",
+  "devDependencies": {
+    "vscode-tmgrammar-test": "0.1.3"
+  }
 }

@@ -1,0 +1,41 @@
+# a project of grammar samples: each file under src is a syntax test and checks with `mach check test/grammar`
+
+[project]
+id = "grammar"
+version = "0.1.0"
+mach = "^7.4"
+src = "src"
+work = "out/{target.name}/{profile.name}"
+
+[target.linux-x86_64]
+arch = "x86_64"
+sys  = "linux"
+abi  = "sysv64"
+
+[target.linux-aarch64]
+arch = "aarch64"
+sys  = "linux"
+abi  = "aapcs64"
+
+[target.linux-riscv64]
+arch = "riscv64"
+sys  = "linux"
+abi  = "lp64d"
+
+[target.wasi-wasm32]
+arch = "wasm32"
+sys  = "wasi"
+env  = "preview1"
+abi  = "basic"
+
+[artifact.grammar]
+kind = "static"
+entry = "lib/grammar.mach"
+out = "{project.work}/lib/libgrammar{artifact.suffix}"
+targets = ["*"]
+
+[profile.debug]
+default = true
+optimize = false
+debug = true
+simd = "scalarize"

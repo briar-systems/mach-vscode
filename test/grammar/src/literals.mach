@@ -1,0 +1,50 @@
+# SYNTAX TEST "source.mach" "literals"
+
+use grammar.decls.bool;
+use grammar.decls.true;
+
+val DECIMAL: u64 = 1_000_000;
+#                  ^^^^^^^^^ constant.numeric.decimal.mach
+val HEX: u32 = 0xFF_FF;
+#              ^^^^^^^ constant.numeric.hex.mach
+val OCTAL: u16 = 0o755;
+#                ^^^^^ constant.numeric.octal.mach
+val BINARY: u8 = 0b1010_1010;
+#                ^^^^^^^^^^^ constant.numeric.binary.mach
+val SUFFIXED: u8 = 255u8;
+#                  ^^^ constant.numeric.decimal.mach
+#                     ^^ constant.numeric.decimal.mach storage.type.numeric.mach
+val HUGE: i128 = 7i128;
+#                 ^^^^ storage.type.numeric.mach
+val FLOAT: f32 = 2.5e-3f32;
+#                ^^^^^^ constant.numeric.float.mach
+#                      ^^^ constant.numeric.float.mach storage.type.numeric.mach
+val HALF: f16 = 1.5f16;
+#               ^^^ constant.numeric.float.mach
+#                  ^^^ storage.type.numeric.mach
+val PLAIN: f64 = 10.0;
+#                ^^^^ constant.numeric.float.mach
+val LETTER: u8 = 'A';
+#                ^ string.quoted.single.mach punctuation.definition.string.begin.mach
+#                 ^ string.quoted.single.mach
+val NEWLINE: u8 = '\n';
+#                  ^^ constant.character.escape.mach
+val DELETE: u8 = '\x7f';
+#                 ^^^^ constant.character.escape.mach
+val MESSAGE: *u8 = "tab\there \"quoted\" \\ end\0";
+#                   ^^^ string.quoted.double.mach
+#                      ^^ constant.character.escape.mach
+#                             ^^ constant.character.escape.mach
+#                                        ^^ constant.character.escape.mach
+#                                              ^^ constant.character.escape.mach
+val USAGE: *u8 =
+    \\usage: tool [options]
+    \\  -v  verbose "not an escape" \n
+#   ^^ string.quoted.other.multiline.mach punctuation.definition.string.begin.mach
+#       ^^ string.quoted.other.multiline.mach
+#                   ^^^^^^^^^^^^^^^^^^ string.quoted.other.multiline.mach - constant.character.escape.mach
+;
+val NOTHING: ptr = nil;
+#                  ^^^ constant.language.null.mach
+val YES: bool = true;
+#               ^^^^ constant.language.boolean.mach

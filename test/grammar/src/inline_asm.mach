@@ -1,0 +1,83 @@
+# SYNTAX TEST "source.mach" "inline assembly"
+
+pub fun add_asm(a: i64, b: i64) i64 {
+    var r: i64 = 0;
+    $if ($mach.build.arch == $mach.arch.x86_64) {
+        asm x86-64 {
+#       ^^^ keyword.control.asm.mach
+#           ^^^^^^ entity.name.tag.asm-head.mach
+#                  ^ punctuation.section.asm.begin.mach
+            mov rax, {a} # x86 comments start with a hash
+#           ^^^ meta.embedded.block.asm.mach keyword.other.instruction.asm.mach
+#                    ^ punctuation.section.interpolation.begin.mach
+#                     ^ variable.other.mach
+#                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ comment.line.number-sign.asm.mach
+            add rax, {b}
+            mov {r}, rax
+        }
+#       ^ punctuation.section.asm.end.mach
+    }
+    $or ($mach.build.arch == $mach.arch.aarch64) {
+        asm armv8-a {
+            // aarch64 comments start with two slashes
+            ldr x9, {a}
+            add x9, x9, #1
+            str x9, {r}
+        }
+    }
+    $or ($mach.build.arch == $mach.arch.riscv64) {
+        asm rv64i {
+#           ^^^^^ entity.name.tag.asm-head.mach
+            ld t0, {a} # risc-v comments start with a hash
+#           ^^ keyword.other.instruction.asm.mach
+#                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ comment.line.number-sign.asm.mach
+            addi t0, t0, 1
+#                        ^ constant.numeric.asm.mach
+            sd t0, {r}
+        }
+    }
+    $or ($mach.build.arch == $mach.arch.wasm32) {
+        asm mvp { local.get {r}  local.get {a}  i64.load  i64.store }
+#           ^^^ entity.name.tag.asm-head.mach
+#                 ^^^^^^^^^ keyword.other.instruction.asm.mach
+#                            ^ variable.other.mach
+#                                                         ^^^^^^^^^ keyword.other.instruction.asm.mach
+#                                                                   ^ punctuation.section.asm.end.mach
+    }
+    $or {
+        r = a + b;
+    }
+    ret r;
+}
+
+# no target of this project is darwin, so these bodies are only lexed and may hold assertion lines
+pub fun lexed_only(a: i64) i64 {
+    var r: i64 = a;
+    $if ($mach.build.sys == $mach.sys.darwin) {
+        asm armv8.2-a+sha2 {
+#           ^^^^^^^^^^^^^^ entity.name.tag.asm-head.mach
+            // aarch64 comments start with two slashes
+#           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ comment.line.double-slash.asm.mach
+            add x9, x9, #1 // a hash begins an immediate
+#                       ^^ constant.numeric.immediate.asm.mach - comment
+#                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ comment.line.double-slash.asm.mach
+            ld1 {v0.16b}, [x9]
+#           ^^^ keyword.other.instruction.asm.mach
+#                ^^^^^^ meta.embedded.block.asm.mach - variable.other.mach
+            str x9, {r}
+#                    ^ variable.other.mach
+        }
+#       ^ punctuation.section.asm.end.mach
+        asm wasm1,simd128 {
+#           ^^^^^^^^^^^^^ entity.name.tag.asm-head.mach
+            ;; webassembly comments start with two semicolons
+#           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ comment.line.double-semicolon.asm.mach
+            local.get {r}  (; a block comment (; nests ;) } ;)  i64.load  drop
+#                          ^^ comment.block.asm.mach
+#                                                         ^ comment.block.asm.mach
+#                                                               ^^^^^^^^ keyword.other.instruction.asm.mach - comment
+        }
+#       ^ punctuation.section.asm.end.mach
+    }
+    ret r;
+}
