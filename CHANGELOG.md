@@ -4,6 +4,37 @@ All notable changes to this extension are documented here. The format follows [K
 
 ## [Unreleased]
 
+## [5.3.0] - 2026-11-29
+
+Syntax highlighting now follows Mach 7, checked against mach 7.4.0 (#36).
+
+### Added
+
+- Inline assembly blocks with Mach 7 heads such as `asm x86-64 {`, `asm armv8-a {`, `asm rv64i {` and `asm wasm1,simd128 {`. Each body uses its own instruction set's comments: `#` on x86 and RISC-V, `//` on aarch64 (where `#1` is an immediate, not a comment), and `;;` and `(; ... ;)` on WebAssembly. `{name}` operands, instructions and numeric labels are colored, and braces inside a body no longer end the block early. Before this release a Mach 7 head did not match, so the whole block was colored as Mach code.
+- The primitive types `u1`, `u128`, `u256`, `u512`, `i128`, `i256`, `i512` and `f16`, and vector types such as `f32x4`, `i32x8` and `u8x16`.
+- The secret marker `^T` in any type, and casts to any type, as in `x::^u8`, `x::[4]u8`, `x::Box[T]` and `x:>u64`.
+- Decorators by their Mach 7 names, including `export`, `weak`, `noreturn`, `constant_time`, `vectorize`, `extension`, `volatile`, `at`, `thread`, `testing`, `expect`, `intrinsic`, `handle`, `abi_type` and the `gpu.` family. Their arguments are colored as expressions, as in `#[align($align_of(T))]`.
+- The comptime intrinsics (`$size_of`, `$align_of`, `$length_of`, `$offset_of`, `$type_of`, `$type_name`, `$type_id`, `$pointee_of`, `$discriminant_of`, the `$is_` predicates, `$holds_secret`, `$fields`, `$cases`, `$zeroize`), with a type argument colored as a type. `$mach`, `$project` and `$bin` are colored as language variables, and `$each x in` colors its loop variable and `in`.
+- Multi-line strings, where each line starts with `\\`.
+- Number suffixes are colored apart from the digits (`255u8`, `1.5f16`). Only the suffixes Mach accepts are recognised, and a malformed number such as `7u7` is marked invalid.
+- The case in `sel place.case`, and in tag literals such as `res[T, E].ok{v}`, is colored as a tag case.
+- Grammar tests over a small Mach project that passes `mach check`, run by `npm test` and CI.
+
+### Changed
+
+- Types are colored only where a type is written: bindings, parameters, return types, fields, tag payloads, `def`, casts and generic arguments. Values in a record literal such as `Point{x: a + b}` are no longer colored as types.
+- Scopes follow the common TextMate names, so the default light and dark themes color Mach without a custom theme. Declaration keywords are `storage.type` (they were `keyword.declaration`), `use` and `fwd` are `keyword.control.import`, decorators are `meta.attribute` with the name as `entity.name.function.decorator`, user types are `entity.name.type` and tag cases are `variable.other.enummember`.
+- `bool`, `usize`, `isize`, `char` and `str` are std names, not keywords. They are colored as library types where a type is written, and `true` and `false` as constants.
+- The language configuration no longer auto-closes the backtick, which is not a Mach token. Quotes no longer auto-close inside strings and comments, `$size_of` and other `$` names select as one word, and the editor indents after an open bracket.
+- The README describes Mach 7 syntax and says how releases are published.
+
+### Removed
+
+- The `fun (self: T) name(...)` method form, which Mach does not have.
+- The Mach 6 decorator names `#[noinline]` and `#[oblivious]`, and a bare `#[inline]`. A decorator that takes arguments is colored only when it has them.
+- Keyword coloring of `in`, `asm`, `brk` and `cnt` where they are ordinary names. `in` is a keyword only in `$each x in`, `asm` only where it opens a block, and `brk` and `cnt` only as `brk;` and `cnt;`.
+- The `$NAME` compile-time constant form, which Mach does not have.
+
 ## [5.2.0] - 2026-09-26
 
 ### Added
@@ -23,7 +54,8 @@ All notable changes to this extension are documented here. The format follows [K
 - The packaged license text is corrected to MIT. 5.1.0 shipped the Unlicense text from the original scaffold.
 - `package.json` declares `"license": "MIT"`.
 
-[Unreleased]: https://github.com/briar-systems/mach-vscode/compare/v5.2.0...HEAD
+[Unreleased]: https://github.com/briar-systems/mach-vscode/compare/v5.3.0...HEAD
+[5.3.0]: https://github.com/briar-systems/mach-vscode/compare/v5.2.0...v5.3.0
 [5.2.0]: https://github.com/briar-systems/mach-vscode/compare/v5.1.2...v5.2.0
 [5.1.2]: https://github.com/briar-systems/mach-vscode/compare/v5.1.1...v5.1.2
 [5.1.1]: https://github.com/briar-systems/mach-vscode/compare/v5.1.0...v5.1.1
