@@ -1,0 +1,103 @@
+# SYNTAX TEST "source.mach" "the comptime channel and decorators"
+
+use grammar.decls.Point;
+use grammar.decls.Shape;
+
+$if ($mach.build.sys == $mach.sys.linux) {
+# <--- keyword.control.comptime.mach
+#    ^^^^^ variable.language.comptime.mach
+#          ^^^^^ variable.other.mach
+    val PLATFORM: *u8 = "linux";
+}
+$or {
+# <--- keyword.control.comptime.mach
+    val PLATFORM: *u8 = "other";
+}
+
+$if (!$is_record(Point)) {
+#     ^^^^^^^^^^ support.function.builtin.mach
+#                ^^^^^ entity.name.type.mach
+    $error("Point must be a record");
+#   ^^^^^^ keyword.control.comptime.mach
+}
+
+val SIZE: u64 = $size_of([4]u32);
+#               ^^^^^^^^ support.function.builtin.mach
+#                           ^^^ storage.type.primitive.mach
+val ALIGN: u64 = $align_of(Point);
+#                ^^^^^^^^^ support.function.builtin.mach
+val OFFSET: u64 = $offset_of(Point, y);
+#                 ^^^^^^^^^^ support.function.builtin.mach
+#                            ^^^^^ entity.name.type.mach
+#                                   ^ variable.other.mach
+val LENGTH: u64 = $length_of([8]u16);
+#                 ^^^^^^^^^^ support.function.builtin.mach
+val PROJECT: *u8 = $project.id;
+#                  ^^^^^^^^ variable.language.comptime.mach
+
+#[align($align_of(Point))]
+# ^^^^^ entity.name.function.decorator.mach
+#       ^^^^^^^^^ support.function.builtin.mach
+#                 ^^^^^ entity.name.type.mach
+var aligned: Point;
+
+pub fun apply($mode: u8, n: i64) i64 {
+#             ^ punctuation.definition.variable.comptime.mach
+#              ^^^^ variable.parameter.mach
+    $if (mode == 0) { ret n + n; }
+    $or { ret n * n; }
+}
+
+pub fun sum(va: ...) i64 {
+#               ^^^ keyword.operator.variadic.mach
+    var t: i64 = 0;
+    $each a in va {
+#   ^^^^^ keyword.control.comptime.mach
+#         ^ variable.other.mach
+#           ^^ keyword.control.comptime.mach
+#              ^^ variable.other.mach
+        $if ($type_of(a) == i64) { t = t + a; }
+#            ^^^^^^^^ support.function.builtin.mach
+#                           ^^^ storage.type.primitive.mach
+        $or { t = t + a::i64; }
+    }
+    ret t;
+}
+
+pub fun forward(va: ...) i64 {
+    ret sum(va...);
+#             ^^^ keyword.operator.spread.mach
+}
+
+pub fun total() i64 {
+    ret apply(1, 3) + forward(1i64, 2u8, 3i32);
+#                              ^^^ storage.type.numeric.mach
+#                                    ^^ storage.type.numeric.mach
+}
+
+pub fun field_sum(p: Point) i64 {
+    var t: i64 = 0;
+    $each f in $fields(Point) {
+#              ^^^^^^^ support.function.builtin.mach
+#                      ^^^^^ entity.name.type.mach
+        t = t + p.[f];
+    }
+    ret t;
+}
+
+pub fun case_count(s: Shape) u64 {
+    var n: u64 = 0;
+    $each c in $cases(Shape) {
+#              ^^^^^^ support.function.builtin.mach
+        if (sel s.[c]) { n = n + 1; }
+#           ^^^ keyword.operator.expression.sel.mach
+    }
+    ret n;
+}
+
+#[constant_time("soft")]
+# ^^^^^^^^^^^^^ entity.name.function.decorator.mach
+pub fun wipe(k: *[32]^u8) {
+    $zeroize(k, 1);
+#   ^^^^^^^^ support.function.builtin.mach
+}

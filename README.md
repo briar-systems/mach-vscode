@@ -13,19 +13,19 @@ Mach is a statically typed, compiled systems language with explicit control over
 For the complete language specification, see the `doc/language/` directory in the [mach](https://github.com/briar-systems/mach) repository (`grammar.md` is the authoritative syntax reference).
 
 ## Features
-- Syntax highlighting kept in sync with the current compiler keywords, intrinsics, and operators
-- Support for current Mach syntax including:
-  - Records (`rec`), unions (`uni`) and tags (`tag Name: u8 { case; case: Payload; }`)
-  - Tag construction `Type.case{payload}` and the `sel place.case` test
-  - Generic types and functions with `[T]` bracket syntax
-  - Method definitions using `Type.method` syntax
-  - Comptime directives `$if`/`$or`/`$each`/`$error`, `$`-intrinsics (`$size_of`, `$cases`, `$is_tag`, `$discriminant_of`, ...), and `$mach.*` reads
-  - Value (`::`), bit-reinterpret (`:~`) and public-result (`:>`) casts, address-of (`?`) / dereference (`@`) operators
-  - Decorators `#[inline]`, `#[deprecated("msg")]`, `#[oblivious]`, `#[packed]`, ...
-  - Inline assembly blocks (`asm <isa> { ... }`)
-  - Variadic functions (`...`)
-- Line comments with `#` including toggle/comment actions
-- Bracket, brace, and quote auto-closing/surrounding pairs aligned with the Mach parser
+- Syntax highlighting for Mach 7 (checked against 7.4), with standard TextMate scopes so the default light and dark themes color it:
+  - Declarations `val`, `var`, `def`, `rec`, `uni`, `tag`, `fun`, `test`, `use` and `fwd`, with `pub` and `ext`
+  - Control flow `if`/`or`, `for`, `brk`, `cnt`, `ret`, `fin`, and the `sel place.case` test
+  - Every primitive type (`u1`, `u8` through `u512`, `i8` through `i512`, `f16`, `f32`, `f64`, `ptr`), vector types such as `f32x4` and `u8x16`, `*T`, `[N]T`, `[_]T`, `fun(...) T` and the secret marker `^T`
+  - Generics `Pair[T]` and `f[T](x)`, record literals `Point{x: 1}` and tag literals `res[T, E].ok{v}`
+  - Casts `::`, `:~` and `:>`, address-of `?` and dereference `@`, and the pack spread `...`
+  - The comptime channel: `$if`/`$or`/`$each ... in`/`$error`, the intrinsics (`$size_of`, `$type_of`, `$fields`, `$cases`, `$zeroize`, ...) and `$mach`, `$project` and `$bin` reads
+  - Decorators by their Mach 7 names, such as `#[inline("always")]`, `#[constant_time("hard")]`, `#[symbol("main")]` and `#[gpu.stage("compute")]`
+  - Inline assembly `asm <selection> { ... }` with each instruction set's comments (`#` on x86 and RISC-V, `//` on aarch64, `;;` on WebAssembly) and `{name}` operands
+  - Number literals with type suffixes, character and string escapes, and multi-line `\\` strings
+  - `bool`, `usize`, `isize`, `char` and `str` are std names, not keywords: they are scoped as library types where a type is written, and `true` and `false` as constants
+- Line comments with `#`, including toggle comment
+- Bracket and quote auto-closing and surrounding pairs, and indentation after an open bracket
 
 ## Getting Started
 1. Install the extension from the Marketplace or install a packaged `.vsix` in VS Code
@@ -35,10 +35,5 @@ For the complete language specification, see the `doc/language/` directory in th
 ## Contributing
 - Report syntax gaps or highlighting bugs in the [mach-vscode](https://github.com/briar-systems/mach-vscode) repository
 - For language design issues, see the main [mach](https://github.com/briar-systems/mach) repository
-- When publishing, remember to bump the version in `package.json` and run:
-
-```bash
-npx @vscode/vsce publish
-```
-
-The Mach language is under active development; changes may occur as the language evolves toward self-hosting.
+- `npm test` runs the grammar tests in `test/grammar`. Each file there is a Mach source file of assertion comments that also passes `mach check test/grammar`
+- Releases are published to the Marketplace by the `publish` workflow when a GitHub release is published

@@ -1,0 +1,26 @@
+# SYNTAX TEST "source.mach" "imports and re-exports"
+
+use grammar.decls;
+# <--- keyword.control.import.mach
+#   ^^^^^^^ entity.name.namespace.mach
+#          ^ punctuation.accessor.mach
+#           ^^^^^ entity.name.namespace.mach
+use t: grammar.types;
+#   ^ entity.name.namespace.alias.mach
+#    ^ punctuation.separator.alias.mach
+#      ^^^^^^^ entity.name.namespace.mach
+#              ^^^^^ entity.name.namespace.mach
+fwd grammar.control;
+# <--- keyword.control.import.mach
+use grammar.comptime;
+use grammar.inline_asm;
+use grammar.literals;
+use grammar.names;
+
+pub fun entry() i64 {
+    ret decls.add(1, 2) + t.width()::i64;
+#             ^^^ entity.name.function.call.mach
+#                           ^^^^^ entity.name.function.call.mach
+#                                  ^^ keyword.operator.cast.mach
+#                                    ^^^ storage.type.primitive.mach
+}
