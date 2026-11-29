@@ -2,7 +2,7 @@
   "name": "mach-vscode",
   "displayName": "Mach",
   "description": "Language support for Mach - a statically-typed, compiled programming language designed to be simple, fast, verbose, and intuitive",
-  "version": "5.2.0",
+  "version": "5.3.0",
   "publisher": "octalide",
   "license": "MIT",
   "author": "Briar Systems LLC",
@@ -14,6 +14,9 @@
   ],
   "icon": "mach_128.png",
   "main": "./extension.js",
+  "scripts": {
+    "test": "vscode-tmgrammar-test \"test/grammar/**/*.mach\""
+  },
   "contributes": {
     "languages": [
       {
@@ -47,5 +50,8 @@
   "bugs": {
     "url": "https://github.com/briar-systems/mach-vscode/issues"
   },
-  "homepage": "https://github.com/briar-systems/mach-vscode#readme"
+  "homepage": "https://github.com/briar-systems/mach-vscode#readme",
+  "devDependencies": {
+    "vscode-tmgrammar-test": "0.1.3"
+  }
 }

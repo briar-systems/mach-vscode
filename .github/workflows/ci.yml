@@ -23,6 +23,7 @@ jobs:
             node -e 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"))' "$f"
           done
       - run: node --check extension.js
+      - run: npm test
       - run: npx --yes @vscode/vsce package -o mach.vsix
       - uses: actions/upload-artifact@v7
         with:
@@ -34,6 +35,4 @@ jobs:
     needs: [package]
     runs-on: ubuntu-latest
     steps:
-      - uses: briar-systems/.github/.github/actions/gate@main
-        with:
-          needs: ${{ toJSON(needs) }}
+      - run: exit ${{ (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')) && 1 || 0 }}

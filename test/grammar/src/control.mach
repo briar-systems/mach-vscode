@@ -1,0 +1,99 @@
+# SYNTAX TEST "source.mach" "statements, operators and tags"
+
+use grammar.decls.Shape;
+use grammar.decls.add;
+use grammar.decls.bool;
+
+pub fun classify(s: Shape) i64 {
+    if (sel s.dot) { ret 0; }
+#   ^^ keyword.control.mach
+#       ^^^ keyword.operator.expression.sel.mach
+#           ^ variable.other.mach
+#             ^^^ variable.other.enummember.mach
+    or (sel s.line && s.line > 100) { ret 100; }
+#   ^^ keyword.control.mach
+#             ^^^^ variable.other.enummember.mach
+#                       ^^^^ variable.other.mach
+#                  ^^ keyword.operator.logical.mach
+    or (sel s.line) { ret s.line; }
+    or (sel s.square) { ret s.square; }
+    or { ret 0; }
+#   ^^ keyword.control.mach
+}
+
+pub fun make(n: i64) Shape {
+    if (n == 0) { ret Shape.dot{}; }
+#         ^^ keyword.operator.comparison.mach
+    ret Shape.line{n};
+}
+
+pub fun count(n: u64) u64 {
+    var i: u64 = 0;
+    var cnt: u64 = 0;
+#       ^^^ variable.other.readwrite.mach
+    for (i < n) {
+#   ^^^ keyword.control.mach
+#          ^ keyword.operator.comparison.mach
+        i = i + 1;
+#         ^ keyword.operator.assignment.mach
+        if ((i & 1) == 0) { cnt; }
+#              ^ keyword.operator.bitwise.mach
+#                           ^^^ keyword.control.mach
+        cnt = cnt + 1;
+#       ^^^ variable.other.mach - keyword.control.mach
+#             ^^^ variable.other.mach
+    }
+    for {
+        brk;
+#       ^^^ keyword.control.mach
+    }
+    ret cnt;
+#       ^^^ variable.other.mach - keyword.control.mach
+}
+
+pub fun ops(a: i64, b: i64, p: *i64) i64 {
+    var x: i64 = a * b / 2 % 7 - -a;
+#                  ^ keyword.operator.arithmetic.mach
+#                      ^ keyword.operator.arithmetic.mach
+#                          ^ keyword.operator.arithmetic.mach
+    {
+        fin { x = x + 1; }
+#       ^^^ keyword.control.mach
+        x = (x << 2) >> 1;
+#              ^^ keyword.operator.bitwise.shift.mach
+#                    ^^ keyword.operator.bitwise.shift.mach
+    }
+    val bits: i64 = ~(a & b) | (a ^ b);
+#                   ^ keyword.operator.bitwise.mach
+#                            ^ keyword.operator.bitwise.mach
+    val both: bool = a < b && a <= b || a >= b && a != b;
+#                               ^^ keyword.operator.comparison.mach
+#                                    ^^ keyword.operator.logical.mach
+#                                                   ^^ keyword.operator.comparison.mach
+    if (!both) { ret 0; }
+#       ^ keyword.operator.logical.mach
+    val q: *i64 = ?x;
+#                 ^ keyword.operator.address.mach
+    @p = @q;
+#   ^ keyword.operator.dereference.mach
+    ret x + bits;
+}
+
+pub fun casts(x: i32, f: f64, w: u64) i64 {
+    val a: i64 = x::i64;
+#                 ^^ keyword.operator.cast.mach
+#                   ^^^ storage.type.primitive.mach
+    val bits: u64 = f:~u64;
+#                    ^^ keyword.operator.cast.mach
+#                      ^^^ storage.type.primitive.mach
+    val back: u8 = (w & 0xff)::u8;
+#                       ^^^^ constant.numeric.hex.mach
+#                              ^^ storage.type.primitive.mach
+    ret a + bits::i64 + back::i64;
+}
+
+pub fun indirect(f: fun(i64, i64) i64) i64 {
+    ret f(1, 2) + add(3, 4);
+#       ^ entity.name.function.call.mach
+#                 ^^^ entity.name.function.call.mach
+}

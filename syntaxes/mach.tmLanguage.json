@@ -1,126 +1,288 @@
 {
+    "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+    "name": "Mach",
     "scopeName": "source.mach",
+    "fileTypes": [
+        "mach"
+    ],
     "patterns": [
         {
-            "include": "#comments"
-        },
-        {
-            "include": "#decorators"
-        },
-        {
-            "include": "#strings"
-        },
-        {
-            "include": "#characters"
-        },
-        {
-            "include": "#numbers"
-        },
-        {
-            "include": "#use-statements"
-        },
-        {
-            "include": "#declarations"
-        },
-        {
-            "include": "#keywords"
-        },
-        {
-            "include": "#types"
-        },
-        {
-            "include": "#compiletime"
-        },
-        {
-            "include": "#asm"
-        },
-        {
-            "include": "#calls"
-        },
-        {
-            "include": "#operators"
-        },
-        {
-            "include": "#identifiers"
+            "include": "#code"
         }
     ],
     "repository": {
+        "code": {
+            "patterns": [
+                {
+                    "include": "#comments"
+                },
+                {
+                    "include": "#decorators"
+                },
+                {
+                    "include": "#asm"
+                },
+                {
+                    "include": "#literals"
+                },
+                {
+                    "include": "#use-declaration"
+                },
+                {
+                    "include": "#function-declaration"
+                },
+                {
+                    "include": "#aggregate-declaration"
+                },
+                {
+                    "include": "#tag-declaration"
+                },
+                {
+                    "include": "#def-declaration"
+                },
+                {
+                    "include": "#binding-declaration"
+                },
+                {
+                    "include": "#test-declaration"
+                },
+                {
+                    "include": "#comptime"
+                },
+                {
+                    "include": "#keywords"
+                },
+                {
+                    "include": "#cast"
+                },
+                {
+                    "include": "#aggregate-literal"
+                },
+                {
+                    "include": "#generic-call"
+                },
+                {
+                    "include": "#call"
+                },
+                {
+                    "include": "#builtin-types"
+                },
+                {
+                    "include": "#operators"
+                },
+                {
+                    "include": "#punctuation"
+                },
+                {
+                    "include": "#identifier"
+                }
+            ]
+        },
+        "expression": {
+            "patterns": [
+                {
+                    "include": "#comments"
+                },
+                {
+                    "include": "#literals"
+                },
+                {
+                    "include": "#comptime"
+                },
+                {
+                    "include": "#keywords"
+                },
+                {
+                    "include": "#cast"
+                },
+                {
+                    "include": "#aggregate-literal"
+                },
+                {
+                    "include": "#generic-call"
+                },
+                {
+                    "include": "#call"
+                },
+                {
+                    "include": "#builtin-types"
+                },
+                {
+                    "include": "#operators"
+                },
+                {
+                    "include": "#punctuation"
+                },
+                {
+                    "include": "#identifier"
+                }
+            ]
+        },
         "comments": {
             "patterns": [
                 {
                     "name": "comment.line.number-sign.mach",
-                    "match": "#(?!\\[).*$"
+                    "match": "(#)(?!\\[).*$",
+                    "captures": {
+                        "1": {
+                            "name": "punctuation.definition.comment.mach"
+                        }
+                    }
                 }
             ]
         },
         "decorators": {
             "patterns": [
                 {
-                    "name": "meta.decorator.mach",
+                    "name": "meta.attribute.mach",
                     "begin": "#\\[",
                     "end": "\\]",
                     "beginCaptures": {
                         "0": {
-                            "name": "punctuation.definition.decorator.begin.mach"
+                            "name": "punctuation.definition.attribute.begin.mach"
                         }
                     },
                     "endCaptures": {
                         "0": {
-                            "name": "punctuation.definition.decorator.end.mach"
+                            "name": "punctuation.definition.attribute.end.mach"
                         }
                     },
                     "patterns": [
                         {
-                            "name": "keyword.other.decorator.mach",
-                            "match": "\\b(?:symbol|library|inline|noinline|oblivious|align|section|packed|naked|embed|deprecated)\\b"
+                            "match": "\\G\\s*(symbol|weak|library|inline|align|section|at|constant_time|vectorize|extension|embed|expect|intrinsic|handle|abi_type|gpu\\.(?:stage|workgroup|input|output|builtin|uniform|storage|sampler|attachment|spec))(?=\\s*\\()",
+                            "captures": {
+                                "1": {
+                                    "name": "entity.name.function.decorator.mach"
+                                }
+                            }
                         },
                         {
-                            "include": "#strings"
+                            "match": "\\G\\s*(export|packed|volatile|thread|naked|noreturn|testing|gpu\\.(?:push|shared))(?=\\s*\\])",
+                            "captures": {
+                                "1": {
+                                    "name": "entity.name.function.decorator.mach"
+                                }
+                            }
                         },
                         {
-                            "include": "#numbers"
+                            "match": "\\G\\s*(deprecated)(?=\\s*[(\\]])",
+                            "captures": {
+                                "1": {
+                                    "name": "entity.name.function.decorator.mach"
+                                }
+                            }
+                        },
+                        {
+                            "begin": "\\(",
+                            "end": "\\)",
+                            "beginCaptures": {
+                                "0": {
+                                    "name": "punctuation.definition.arguments.begin.mach"
+                                }
+                            },
+                            "endCaptures": {
+                                "0": {
+                                    "name": "punctuation.definition.arguments.end.mach"
+                                }
+                            },
+                            "patterns": [
+                                {
+                                    "include": "#std-types"
+                                },
+                                {
+                                    "include": "#expression"
+                                }
+                            ]
                         }
                     ]
                 }
             ]
         },
-        "strings": {
+        "literals": {
+            "patterns": [
+                {
+                    "include": "#multiline-string"
+                },
+                {
+                    "include": "#string"
+                },
+                {
+                    "include": "#character"
+                },
+                {
+                    "include": "#numbers"
+                },
+                {
+                    "include": "#language-constants"
+                }
+            ]
+        },
+        "multiline-string": {
+            "patterns": [
+                {
+                    "name": "string.quoted.other.multiline.mach",
+                    "match": "(\\\\\\\\).*$",
+                    "captures": {
+                        "1": {
+                            "name": "punctuation.definition.string.begin.mach"
+                        }
+                    }
+                }
+            ]
+        },
+        "string": {
             "patterns": [
                 {
                     "name": "string.quoted.double.mach",
                     "begin": "\"",
-                    "end": "\"",
+                    "end": "\"|$",
+                    "beginCaptures": {
+                        "0": {
+                            "name": "punctuation.definition.string.begin.mach"
+                        }
+                    },
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.definition.string.end.mach"
+                        }
+                    },
                     "patterns": [
                         {
-                            "include": "#string-escapes"
+                            "include": "#escapes"
                         }
                     ]
                 }
             ]
         },
-        "characters": {
+        "character": {
             "patterns": [
                 {
                     "name": "string.quoted.single.mach",
                     "begin": "'",
-                    "end": "'",
+                    "end": "'|$",
+                    "beginCaptures": {
+                        "0": {
+                            "name": "punctuation.definition.string.begin.mach"
+                        }
+                    },
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.definition.string.end.mach"
+                        }
+                    },
                     "patterns": [
                         {
-                            "include": "#string-escapes"
+                            "include": "#escapes"
                         }
                     ]
                 }
             ]
         },
-        "string-escapes": {
+        "escapes": {
             "patterns": [
                 {
                     "name": "constant.character.escape.mach",
-                    "match": "\\\\x[0-9A-Fa-f]{2}"
-                },
-                {
-                    "name": "constant.character.escape.mach",
-                    "match": "\\\\['\"\\\\tnr0]"
+                    "match": "\\\\(?:x[0-9A-Fa-f]{2}|[ntr\\\\'\"0])"
                 },
                 {
                     "name": "invalid.illegal.unrecognized-escape.mach",
@@ -132,23 +294,796 @@
             "patterns": [
                 {
                     "name": "constant.numeric.float.mach",
-                    "match": "\\b\\d[\\d_]*(?:\\.\\d[\\d_]*(?:[eE][+-]?\\d[\\d_]*)?|[eE][+-]?\\d[\\d_]*)(?:f\\d*)?\\b"
+                    "match": "\\b\\d[\\d_]*(?:\\.\\d[\\d_]*(?:[eE][+-]?\\d[\\d_]*)?|[eE][+-]?\\d[\\d_]*)(f16|f32|f64)?\\b",
+                    "captures": {
+                        "1": {
+                            "name": "storage.type.numeric.mach"
+                        }
+                    }
                 },
                 {
                     "name": "constant.numeric.hex.mach",
-                    "match": "\\b0[xX][0-9A-Fa-f_]+(?:[ui]\\d*)?\\b"
+                    "match": "\\b0x_*[0-9A-Fa-f][0-9A-Fa-f_]*((?:u|i)(?:8|16|32|64|128))?\\b",
+                    "captures": {
+                        "1": {
+                            "name": "storage.type.numeric.mach"
+                        }
+                    }
                 },
                 {
                     "name": "constant.numeric.binary.mach",
-                    "match": "\\b0[bB][01_]+(?:[ui]\\d*)?\\b"
+                    "match": "\\b0b_*[01][01_]*((?:u|i)(?:8|16|32|64|128))?\\b",
+                    "captures": {
+                        "1": {
+                            "name": "storage.type.numeric.mach"
+                        }
+                    }
                 },
                 {
                     "name": "constant.numeric.octal.mach",
-                    "match": "\\b0[oO][0-7_]+(?:[ui]\\d*)?\\b"
+                    "match": "\\b0o_*[0-7][0-7_]*((?:u|i)(?:8|16|32|64|128))?\\b",
+                    "captures": {
+                        "1": {
+                            "name": "storage.type.numeric.mach"
+                        }
+                    }
                 },
                 {
-                    "name": "constant.numeric.integer.mach",
-                    "match": "\\b\\d[\\d_]*(?:[ui]\\d*)?\\b"
+                    "name": "constant.numeric.decimal.mach",
+                    "match": "\\b\\d[\\d_]*((?:u|i)(?:8|16|32|64|128))?\\b",
+                    "captures": {
+                        "1": {
+                            "name": "storage.type.numeric.mach"
+                        }
+                    }
+                },
+                {
+                    "name": "invalid.illegal.numeric.mach",
+                    "match": "\\b\\d\\w*"
+                }
+            ]
+        },
+        "language-constants": {
+            "patterns": [
+                {
+                    "name": "constant.language.null.mach",
+                    "match": "(?<![.$])\\bnil\\b"
+                },
+                {
+                    "name": "constant.language.boolean.mach",
+                    "match": "(?<![.$])\\b(?:true|false)\\b"
+                }
+            ]
+        },
+        "use-declaration": {
+            "patterns": [
+                {
+                    "name": "meta.use.mach",
+                    "match": "(?<![.$])\\b(use|fwd)\\s+(?:([A-Za-z_]\\w*)\\s*(:)\\s*)?([A-Za-z_]\\w*(?:\\s*\\.\\s*[A-Za-z_]\\w*)*)",
+                    "captures": {
+                        "1": {
+                            "name": "keyword.control.import.mach"
+                        },
+                        "2": {
+                            "name": "entity.name.namespace.alias.mach"
+                        },
+                        "3": {
+                            "name": "punctuation.separator.alias.mach"
+                        },
+                        "4": {
+                            "name": "entity.name.namespace.mach",
+                            "patterns": [
+                                {
+                                    "name": "punctuation.accessor.mach",
+                                    "match": "\\."
+                                }
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        "function-declaration": {
+            "patterns": [
+                {
+                    "name": "meta.function.mach",
+                    "begin": "(?<![.$])\\b(fun)\\s+([A-Za-z_]\\w*)",
+                    "end": "(?=[{;])",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "storage.type.function.mach"
+                        },
+                        "2": {
+                            "name": "entity.name.function.mach"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#generic-parameters"
+                        },
+                        {
+                            "include": "#parameters"
+                        },
+                        {
+                            "include": "#type"
+                        }
+                    ]
+                }
+            ]
+        },
+        "generic-parameters": {
+            "patterns": [
+                {
+                    "name": "meta.generic.parameters.mach",
+                    "begin": "\\G\\s*(\\[)",
+                    "end": "\\]",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "punctuation.definition.generic.begin.mach"
+                        }
+                    },
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.definition.generic.end.mach"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#comments"
+                        },
+                        {
+                            "name": "entity.name.type.parameter.mach",
+                            "match": "\\b[A-Za-z_]\\w*\\b"
+                        },
+                        {
+                            "name": "punctuation.separator.comma.mach",
+                            "match": ","
+                        }
+                    ]
+                }
+            ]
+        },
+        "parameters": {
+            "patterns": [
+                {
+                    "name": "meta.function.parameters.mach",
+                    "begin": "\\(",
+                    "end": "\\)",
+                    "beginCaptures": {
+                        "0": {
+                            "name": "punctuation.definition.parameters.begin.mach"
+                        }
+                    },
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.definition.parameters.end.mach"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#comments"
+                        },
+                        {
+                            "begin": "(\\$)?([A-Za-z_]\\w*)\\s*(:)(?![:~>])",
+                            "end": "(?=[,)])",
+                            "beginCaptures": {
+                                "1": {
+                                    "name": "punctuation.definition.variable.comptime.mach"
+                                },
+                                "2": {
+                                    "name": "variable.parameter.mach"
+                                },
+                                "3": {
+                                    "name": "punctuation.separator.type.mach"
+                                }
+                            },
+                            "patterns": [
+                                {
+                                    "include": "#type"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "keyword.operator.variadic.mach",
+                            "match": "\\.\\.\\."
+                        },
+                        {
+                            "name": "punctuation.separator.comma.mach",
+                            "match": ","
+                        }
+                    ]
+                }
+            ]
+        },
+        "aggregate-declaration": {
+            "patterns": [
+                {
+                    "name": "meta.type.declaration.mach",
+                    "begin": "(?<![.$])\\b(rec|uni)\\s+([A-Za-z_]\\w*)",
+                    "end": "(?<=\\})|(?=;)",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "storage.type.struct.mach"
+                        },
+                        "2": {
+                            "name": "entity.name.type.mach"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#generic-parameters"
+                        },
+                        {
+                            "include": "#comments"
+                        },
+                        {
+                            "include": "#field-block"
+                        }
+                    ]
+                }
+            ]
+        },
+        "field-block": {
+            "patterns": [
+                {
+                    "name": "meta.block.fields.mach",
+                    "begin": "\\{",
+                    "end": "\\}",
+                    "beginCaptures": {
+                        "0": {
+                            "name": "punctuation.section.block.begin.mach"
+                        }
+                    },
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.section.block.end.mach"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#comments"
+                        },
+                        {
+                            "begin": "([A-Za-z_]\\w*)\\s*(:)(?![:~>])",
+                            "end": "(?=[;}])",
+                            "beginCaptures": {
+                                "1": {
+                                    "name": "variable.other.property.mach"
+                                },
+                                "2": {
+                                    "name": "punctuation.separator.type.mach"
+                                }
+                            },
+                            "patterns": [
+                                {
+                                    "include": "#type"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "punctuation.terminator.mach",
+                            "match": ";"
+                        }
+                    ]
+                }
+            ]
+        },
+        "tag-declaration": {
+            "patterns": [
+                {
+                    "name": "meta.type.declaration.tag.mach",
+                    "begin": "(?<![.$])\\b(tag)\\s+([A-Za-z_]\\w*)",
+                    "end": "(?<=\\})|(?=;)",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "storage.type.enum.mach"
+                        },
+                        "2": {
+                            "name": "entity.name.type.mach"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#generic-parameters"
+                        },
+                        {
+                            "include": "#comments"
+                        },
+                        {
+                            "begin": "(:)(?![:~>])",
+                            "end": "(?=\\{)",
+                            "beginCaptures": {
+                                "1": {
+                                    "name": "punctuation.separator.type.mach"
+                                }
+                            },
+                            "patterns": [
+                                {
+                                    "include": "#type"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "meta.block.cases.mach",
+                            "begin": "\\{",
+                            "end": "\\}",
+                            "beginCaptures": {
+                                "0": {
+                                    "name": "punctuation.section.block.begin.mach"
+                                }
+                            },
+                            "endCaptures": {
+                                "0": {
+                                    "name": "punctuation.section.block.end.mach"
+                                }
+                            },
+                            "patterns": [
+                                {
+                                    "include": "#comments"
+                                },
+                                {
+                                    "include": "#decorators"
+                                },
+                                {
+                                    "begin": "([A-Za-z_]\\w*)\\s*(:)(?![:~>])",
+                                    "end": "(?=[;}])",
+                                    "beginCaptures": {
+                                        "1": {
+                                            "name": "variable.other.enummember.mach"
+                                        },
+                                        "2": {
+                                            "name": "punctuation.separator.type.mach"
+                                        }
+                                    },
+                                    "patterns": [
+                                        {
+                                            "include": "#type"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "name": "variable.other.enummember.mach",
+                                    "match": "\\b[A-Za-z_]\\w*\\b"
+                                },
+                                {
+                                    "name": "punctuation.terminator.mach",
+                                    "match": ";"
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        "def-declaration": {
+            "patterns": [
+                {
+                    "name": "meta.type.alias.mach",
+                    "begin": "(?<![.$])\\b(def)\\s+([A-Za-z_]\\w*)\\s*(:)(?![:~>])",
+                    "end": "(?=;)",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "storage.type.mach"
+                        },
+                        "2": {
+                            "name": "entity.name.type.mach"
+                        },
+                        "3": {
+                            "name": "punctuation.separator.type.mach"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#type"
+                        }
+                    ]
+                },
+                {
+                    "match": "(?<![.$])\\b(def)\\s+([A-Za-z_]\\w*)(?=\\s*;)",
+                    "captures": {
+                        "1": {
+                            "name": "storage.type.mach"
+                        },
+                        "2": {
+                            "name": "entity.name.type.mach"
+                        }
+                    }
+                }
+            ]
+        },
+        "binding-declaration": {
+            "patterns": [
+                {
+                    "name": "meta.binding.mach",
+                    "begin": "(?<![.$])\\b(val)\\s+([A-Za-z_]\\w*)\\s*(:)(?![:~>])",
+                    "end": "(?=[=;])",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "storage.type.mach"
+                        },
+                        "2": {
+                            "name": "variable.other.constant.mach"
+                        },
+                        "3": {
+                            "name": "punctuation.separator.type.mach"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#type"
+                        }
+                    ]
+                },
+                {
+                    "name": "meta.binding.mach",
+                    "begin": "(?<![.$])\\b(var)\\s+([A-Za-z_]\\w*)\\s*(:)(?![:~>])",
+                    "end": "(?=[=;])",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "storage.type.mach"
+                        },
+                        "2": {
+                            "name": "variable.other.readwrite.mach"
+                        },
+                        "3": {
+                            "name": "punctuation.separator.type.mach"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#type"
+                        }
+                    ]
+                }
+            ]
+        },
+        "test-declaration": {
+            "patterns": [
+                {
+                    "name": "meta.test.mach",
+                    "match": "(?<![.$])\\b(test)\\s+([A-Za-z_]\\w*)(?=\\s*\\{)",
+                    "captures": {
+                        "1": {
+                            "name": "storage.type.test.mach"
+                        },
+                        "2": {
+                            "name": "entity.name.function.test.mach"
+                        }
+                    }
+                }
+            ]
+        },
+        "type": {
+            "patterns": [
+                {
+                    "include": "#comments"
+                },
+                {
+                    "name": "storage.modifier.secret.mach",
+                    "match": "\\^"
+                },
+                {
+                    "name": "storage.modifier.pointer.mach",
+                    "match": "\\*"
+                },
+                {
+                    "name": "keyword.operator.variadic.mach",
+                    "match": "\\.\\.\\."
+                },
+                {
+                    "name": "meta.type.function.mach",
+                    "begin": "\\b(fun)\\s*(\\()",
+                    "end": "\\)",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "storage.type.function.mach"
+                        },
+                        "2": {
+                            "name": "punctuation.definition.parameters.begin.mach"
+                        }
+                    },
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.definition.parameters.end.mach"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#type"
+                        },
+                        {
+                            "name": "punctuation.separator.comma.mach",
+                            "match": ","
+                        }
+                    ]
+                },
+                {
+                    "name": "meta.type.anonymous.mach",
+                    "begin": "\\b(rec|uni)\\s*(?=\\{)",
+                    "end": "(?<=\\})",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "storage.type.struct.mach"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#field-block"
+                        }
+                    ]
+                },
+                {
+                    "begin": "(\\$(?:pointee_of|discriminant_of))\\s*(\\()",
+                    "end": "\\)",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "support.function.builtin.mach"
+                        },
+                        "2": {
+                            "name": "punctuation.definition.arguments.begin.mach"
+                        }
+                    },
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.definition.arguments.end.mach"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#type"
+                        }
+                    ]
+                },
+                {
+                    "name": "meta.type.array.mach",
+                    "begin": "\\[",
+                    "end": "\\]",
+                    "beginCaptures": {
+                        "0": {
+                            "name": "punctuation.definition.array.begin.mach"
+                        }
+                    },
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.definition.array.end.mach"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "name": "variable.language.inferred-length.mach",
+                            "match": "\\b_\\b"
+                        },
+                        {
+                            "include": "#expression"
+                        }
+                    ]
+                },
+                {
+                    "include": "#builtin-types"
+                },
+                {
+                    "include": "#std-types"
+                },
+                {
+                    "match": "\\b([A-Za-z_]\\w*)(\\.)(type)\\b",
+                    "captures": {
+                        "1": {
+                            "name": "variable.other.mach"
+                        },
+                        "2": {
+                            "name": "punctuation.accessor.mach"
+                        },
+                        "3": {
+                            "name": "storage.type.mach"
+                        }
+                    }
+                },
+                {
+                    "match": "\\b([A-Za-z_]\\w*)\\s*(\\.)(?=\\s*[A-Za-z_])",
+                    "captures": {
+                        "1": {
+                            "name": "entity.name.namespace.mach"
+                        },
+                        "2": {
+                            "name": "punctuation.accessor.mach"
+                        }
+                    }
+                },
+                {
+                    "include": "#generic-type"
+                },
+                {
+                    "name": "entity.name.type.mach",
+                    "match": "\\b[A-Za-z_]\\w*\\b"
+                }
+            ]
+        },
+        "generic-type": {
+            "patterns": [
+                {
+                    "name": "meta.type.generic.mach",
+                    "begin": "\\b([A-Za-z_]\\w*)\\s*(\\[)",
+                    "end": "\\]",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "entity.name.type.mach",
+                            "patterns": [
+                                {
+                                    "include": "#std-types"
+                                }
+                            ]
+                        },
+                        "2": {
+                            "name": "punctuation.definition.generic.begin.mach"
+                        }
+                    },
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.definition.generic.end.mach"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#type-arguments"
+                        }
+                    ]
+                }
+            ]
+        },
+        "type-arguments": {
+            "patterns": [
+                {
+                    "include": "#type"
+                },
+                {
+                    "name": "punctuation.separator.comma.mach",
+                    "match": ","
+                }
+            ]
+        },
+        "builtin-types": {
+            "patterns": [
+                {
+                    "name": "storage.type.primitive.mach",
+                    "match": "(?<![.$])\\b(?:u(?:1|8|16|32|64|128|256|512)|i(?:8|16|32|64|128|256|512)|f(?:16|32|64)|ptr)\\b"
+                },
+                {
+                    "name": "storage.type.vector.mach",
+                    "match": "(?<![.$])\\b[uif][1-9]\\d*x[1-9]\\d*\\b"
+                }
+            ]
+        },
+        "std-types": {
+            "patterns": [
+                {
+                    "name": "support.type.std.mach",
+                    "match": "(?<![.$])\\b(?:bool|usize|isize|char|str)\\b"
+                }
+            ]
+        },
+        "cast": {
+            "patterns": [
+                {
+                    "name": "meta.cast.mach",
+                    "match": "(::|:~|:>)\\s*((?:[\\^*]\\s*|\\[[^\\[\\]]*\\]\\s*)*)((?:[A-Za-z_]\\w*\\s*\\.\\s*)*[A-Za-z_]\\w*)(?:\\s*(\\[)((?:[^\\[\\]]|\\[(?:[^\\[\\]]|\\[[^\\[\\]]*\\])*\\])*)(\\]))?",
+                    "captures": {
+                        "1": {
+                            "name": "keyword.operator.cast.mach"
+                        },
+                        "2": {
+                            "patterns": [
+                                {
+                                    "include": "#type"
+                                }
+                            ]
+                        },
+                        "3": {
+                            "patterns": [
+                                {
+                                    "include": "#type"
+                                }
+                            ]
+                        },
+                        "4": {
+                            "name": "punctuation.definition.generic.begin.mach"
+                        },
+                        "5": {
+                            "patterns": [
+                                {
+                                    "include": "#type-arguments"
+                                }
+                            ]
+                        },
+                        "6": {
+                            "name": "punctuation.definition.generic.end.mach"
+                        }
+                    }
+                }
+            ]
+        },
+        "aggregate-literal": {
+            "patterns": [
+                {
+                    "name": "meta.literal.generic.mach",
+                    "begin": "(?<![.$])\\b([A-Za-z_]\\w*)(\\[)(?=(?:[^\\[\\]]|\\[(?:[^\\[\\]]|\\[[^\\[\\]]*\\])*\\])*\\](?:\\.(?:[A-Za-z_]\\w*|\\[[^\\]]*\\]))?\\{)",
+                    "end": "\\]",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "entity.name.type.mach",
+                            "patterns": [
+                                {
+                                    "include": "#std-types"
+                                }
+                            ]
+                        },
+                        "2": {
+                            "name": "punctuation.definition.generic.begin.mach"
+                        }
+                    },
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.definition.generic.end.mach"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#type-arguments"
+                        }
+                    ]
+                },
+                {
+                    "match": "(?<=\\])(\\.)([A-Za-z_]\\w*)(?=\\{)",
+                    "captures": {
+                        "1": {
+                            "name": "punctuation.accessor.mach"
+                        },
+                        "2": {
+                            "name": "variable.other.enummember.mach"
+                        }
+                    }
+                },
+                {
+                    "name": "entity.name.type.mach",
+                    "match": "(?<![.$])\\b(?!(?:u(?:1|8|16|32|64|128|256|512)|i(?:8|16|32|64|128|256|512)|f(?:16|32|64)|ptr|[uif][1-9]\\d*x[1-9]\\d*)\\b)[A-Za-z_]\\w*(?=\\{)"
+                }
+            ]
+        },
+        "generic-call": {
+            "patterns": [
+                {
+                    "name": "meta.function-call.generic.mach",
+                    "begin": "(?<![$])\\b([A-Za-z_]\\w*)\\s*(\\[)(?=(?:[^\\[\\]]|\\[(?:[^\\[\\]]|\\[[^\\[\\]]*\\])*\\])*\\]\\s*\\()",
+                    "end": "\\]",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "entity.name.function.call.mach"
+                        },
+                        "2": {
+                            "name": "punctuation.definition.generic.begin.mach"
+                        }
+                    },
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.definition.generic.end.mach"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#type-arguments"
+                        }
+                    ]
+                }
+            ]
+        },
+        "call": {
+            "patterns": [
+                {
+                    "match": "(?<![$])\\b([A-Za-z_]\\w*)(?=\\s*\\()",
+                    "captures": {
+                        "1": {
+                            "name": "entity.name.function.call.mach"
+                        }
+                    }
                 }
             ]
         },
@@ -156,377 +1091,550 @@
             "patterns": [
                 {
                     "name": "storage.modifier.mach",
-                    "match": "(?<!\\.)\\b(?:pub|ext)\\b"
+                    "match": "(?<![.$])\\b(?:pub|ext)\\b"
                 },
                 {
-                    "name": "keyword.declaration.mach",
-                    "match": "(?<!\\.)\\b(?:def|val|var|fun|rec|uni|tag|use|fwd|test)\\b"
+                    "name": "storage.type.mach",
+                    "match": "(?<![.$])\\b(?:val|var|def)\\b"
+                },
+                {
+                    "name": "storage.type.function.mach",
+                    "match": "(?<![.$])\\bfun\\b"
+                },
+                {
+                    "name": "storage.type.struct.mach",
+                    "match": "(?<![.$])\\b(?:rec|uni)\\b(?=\\s*\\{)"
+                },
+                {
+                    "name": "keyword.control.import.mach",
+                    "match": "(?<![.$])\\b(?:use|fwd)\\b"
                 },
                 {
                     "name": "keyword.control.mach",
-                    "match": "(?<!\\.)\\b(?:if|or|for|in|brk|cnt|ret|fin|asm)\\b"
+                    "match": "(?<![.$])\\b(?:if|or|for|ret|fin)\\b"
                 },
                 {
-                    "name": "keyword.operator.sel.mach",
-                    "match": "(?<!\\.)\\bsel\\b"
-                },
-                {
-                    "name": "constant.language.mach",
-                    "match": "(?<!\\.)\\bnil\\b"
-                }
-            ]
-        },
-        "types": {
-            "patterns": [
-                {
-                    "name": "storage.type.primitive.mach",
-                    "match": "\\b(?:u8|u16|u32|u64|i8|i16|i32|i64|f32|f64|ptr)\\b"
-                },
-                {
-                    "include": "#cast"
-                },
-                {
-                    "include": "#type-annotation"
-                }
-            ]
-        },
-        "cast": {
-            "patterns": [
-                {
-                    "match": "(::|:~|:>)\\s*((?:\\*)*)\\s*(?:(u8|u16|u32|u64|i8|i16|i32|i64|f32|f64|ptr)\\b|([A-Za-z_][A-Za-z0-9_]*))",
+                    "match": "(?:^|(?<=[;{}]))\\s*\\b(brk|cnt)\\b(?=\\s*;)",
                     "captures": {
-                        "1": {
-                            "name": "keyword.operator.cast.mach"
-                        },
-                        "2": {
-                            "name": "keyword.operator.type.mach"
-                        },
-                        "3": {
-                            "name": "storage.type.primitive.mach"
-                        },
-                        "4": {
-                            "name": "support.type.alias.mach"
-                        }
-                    }
-                }
-            ]
-        },
-        "type-annotation": {
-            "patterns": [
-                {
-                    "name": "meta.type.annotation.mach",
-                    "begin": "(:)\\s*((?:\\*|\\[(?:\\d+|_)?\\])\\s*)*",
-                    "end": "(?=[,;=)}\\]]|\\s*(?:=|;|\\{|\\)))",
-                    "beginCaptures": {
-                        "1": {
-                            "name": "punctuation.separator.type.mach"
-                        }
-                    },
-                    "patterns": [
-                        {
-                            "include": "#type-expression"
-                        }
-                    ]
-                }
-            ]
-        },
-        "type-expression": {
-            "patterns": [
-                {
-                    "name": "storage.type.primitive.mach",
-                    "match": "\\b(?:u8|u16|u32|u64|i8|i16|i32|i64|f32|f64|ptr)\\b"
-                },
-                {
-                    "name": "keyword.declaration.mach",
-                    "match": "\\b(?:fun|rec|uni|tag)\\b"
-                },
-                {
-                    "name": "meta.type.generic.mach",
-                    "begin": "\\b([A-Za-z_][A-Za-z0-9_]*)\\s*(\\[)",
-                    "end": "(\\])",
-                    "beginCaptures": {
-                        "1": {
-                            "name": "support.type.alias.mach"
-                        },
-                        "2": {
-                            "name": "punctuation.definition.typeparameters.begin.mach"
-                        }
-                    },
-                    "endCaptures": {
-                        "1": {
-                            "name": "punctuation.definition.typeparameters.end.mach"
-                        }
-                    },
-                    "patterns": [
-                        {
-                            "include": "#type-expression"
-                        }
-                    ]
-                },
-                {
-                    "name": "support.type.alias.mach",
-                    "match": "\\b[A-Za-z_][A-Za-z0-9_]*\\b"
-                },
-                {
-                    "name": "keyword.operator.type.mach",
-                    "match": "\\*|\\[(?:\\d+|_)?\\]"
-                }
-            ]
-        },
-        "compiletime": {
-            "patterns": [
-                {
-                    "name": "keyword.control.compiletime.mach",
-                    "match": "\\$(?:if|or|each|error)\\b"
-                },
-                {
-                    "name": "support.function.compiletime.mach",
-                    "match": "\\$[a-z_][a-z0-9_]*(?=\\s*\\()"
-                },
-                {
-                    "name": "support.constant.compiletime.mach",
-                    "match": "\\$[A-Z_][A-Z0-9_]*\\b"
-                },
-                {
-                    "match": "(\\$[a-z_][a-z0-9_]*)(\\.)",
-                    "captures": {
-                        "1": {
-                            "name": "variable.other.compiletime.mach"
-                        },
-                        "2": {
-                            "name": "punctuation.accessor.mach"
-                        }
-                    }
-                },
-                {
-                    "name": "variable.other.compiletime.mach",
-                    "match": "\\$[a-z_][a-z0-9_]*\\b"
-                }
-            ]
-        },
-        "asm": {
-            "patterns": [
-                {
-                    "begin": "\\b(asm)\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*(\\{)",
-                    "end": "(\\})",
-                    "beginCaptures": {
                         "1": {
                             "name": "keyword.control.mach"
+                        }
+                    }
+                },
+                {
+                    "match": "(?<![.$])\\b(sel)\\s+([A-Za-z_]\\w*(?:\\s*(?:\\.\\s*[A-Za-z_]\\w*|\\[[^\\[\\]]*\\]))*?)\\s*(\\.)\\s*([A-Za-z_]\\w*)\\b(?!\\s*[.\\[(])",
+                    "captures": {
+                        "1": {
+                            "name": "keyword.operator.expression.sel.mach"
                         },
                         "2": {
-                            "name": "entity.name.tag.isa.mach"
+                            "patterns": [
+                                {
+                                    "include": "#expression"
+                                }
+                            ]
                         },
                         "3": {
-                            "name": "punctuation.section.block.begin.mach"
+                            "name": "punctuation.accessor.mach"
+                        },
+                        "4": {
+                            "name": "variable.other.enummember.mach"
+                        }
+                    }
+                },
+                {
+                    "name": "keyword.operator.expression.sel.mach",
+                    "match": "(?<![.$])\\bsel\\b"
+                }
+            ]
+        },
+        "comptime": {
+            "patterns": [
+                {
+                    "name": "keyword.control.comptime.mach",
+                    "match": "\\$(?:if|or|error)\\b"
+                },
+                {
+                    "match": "(\\$each)\\s+([A-Za-z_]\\w*)\\s+(in)\\b",
+                    "captures": {
+                        "1": {
+                            "name": "keyword.control.comptime.mach"
+                        },
+                        "2": {
+                            "name": "variable.other.mach"
+                        },
+                        "3": {
+                            "name": "keyword.control.comptime.mach"
+                        }
+                    }
+                },
+                {
+                    "name": "keyword.control.comptime.mach",
+                    "match": "\\$each\\b"
+                },
+                {
+                    "name": "variable.language.comptime.mach",
+                    "match": "\\$(?:mach|project|bin)\\b"
+                },
+                {
+                    "begin": "(\\$(?:size_of|align_of|length_of|offset_of|type_name|type_id|pointee_of|discriminant_of|is_record|is_union|is_tag|is_pointer|is_integer|is_float|is_secret|holds_secret|fields|cases))\\s*(\\()",
+                    "end": "\\)",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "support.function.builtin.mach"
+                        },
+                        "2": {
+                            "name": "punctuation.definition.arguments.begin.mach"
                         }
                     },
                     "endCaptures": {
-                        "1": {
-                            "name": "punctuation.section.block.end.mach"
+                        "0": {
+                            "name": "punctuation.definition.arguments.end.mach"
                         }
                     },
-                    "contentName": "meta.embedded.asm.mach",
                     "patterns": [
                         {
-                            "name": "comment.line.number-sign.mach",
-                            "match": "#.*$"
+                            "begin": "\\G",
+                            "end": "(?=[,)])",
+                            "patterns": [
+                                {
+                                    "include": "#type"
+                                }
+                            ]
                         },
                         {
-                            "name": "variable.other.asm.substitution.mach",
-                            "match": "\\{[A-Za-z_][A-Za-z0-9_]*\\}"
+                            "include": "#expression"
                         }
                     ]
-                }
-            ]
-        },
-        "use-statements": {
-            "patterns": [
-                {
-                    "name": "meta.use.aliased.mach",
-                    "match": "\\b(use|fwd)\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*(:)\\s*([A-Za-z_][A-Za-z0-9_.]*)",
-                    "captures": {
-                        "1": {
-                            "name": "keyword.declaration.mach"
-                        },
-                        "2": {
-                            "name": "entity.name.namespace.alias.mach"
-                        },
-                        "3": {
-                            "name": "punctuation.separator.mach"
-                        },
-                        "4": {
-                            "name": "entity.name.namespace.mach"
-                        }
-                    }
                 },
                 {
-                    "name": "meta.use.simple.mach",
-                    "match": "\\b(use|fwd)\\s+([A-Za-z_][A-Za-z0-9_.]*)",
-                    "captures": {
-                        "1": {
-                            "name": "keyword.declaration.mach"
-                        },
-                        "2": {
-                            "name": "entity.name.namespace.mach"
-                        }
-                    }
-                }
-            ]
-        },
-        "declarations": {
-            "patterns": [
-                {
-                    "name": "meta.definition.method.mach",
-                    "match": "\\b((?:(?:pub|ext)\\s+)*)(fun)\\s+\\(\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*:\\s*[*]*([A-Za-z_][A-Za-z0-9_\\[\\]]*)\\s*\\)\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*(?:\\[(?:[^\\[\\]]|\\[[^\\[\\]]*\\])*\\])?\\s*(?=\\()",
-                    "captures": {
-                        "1": {
-                            "name": "storage.modifier.mach"
-                        },
-                        "2": {
-                            "name": "keyword.declaration.mach"
-                        },
-                        "3": {
-                            "name": "variable.parameter.mach"
-                        },
-                        "4": {
-                            "name": "entity.name.type.mach"
-                        },
-                        "5": {
-                            "name": "entity.name.function.mach"
-                        }
-                    }
-                },
-                {
-                    "name": "meta.definition.function.mach",
-                    "match": "\\b((?:(?:pub|ext)\\s+)*)(fun)\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*(?:\\[(?:[^\\[\\]]|\\[[^\\[\\]]*\\])*\\])?\\s*(?=\\()",
-                    "captures": {
-                        "1": {
-                            "name": "storage.modifier.mach"
-                        },
-                        "2": {
-                            "name": "keyword.declaration.mach"
-                        },
-                        "3": {
-                            "name": "entity.name.function.mach"
-                        }
-                    }
-                },
-                {
-                    "name": "meta.declaration.type.mach",
-                    "match": "\\b((?:(?:pub|ext)\\s+)*)(rec|uni|tag)\\s+([A-Za-z_][A-Za-z0-9_]*)(?:\\s*(?:\\[(?:[^\\[\\]]|\\[[^\\[\\]]*\\])*\\]))?",
-                    "captures": {
-                        "1": {
-                            "name": "storage.modifier.mach"
-                        },
-                        "2": {
-                            "name": "keyword.declaration.mach"
-                        },
-                        "3": {
-                            "name": "entity.name.type.mach"
-                        }
-                    }
-                },
-                {
-                    "name": "meta.declaration.alias.mach",
-                    "match": "\\b((?:(?:pub|ext)\\s+)*)(def)\\s+([A-Za-z_][A-Za-z0-9_]*)\\b",
-                    "captures": {
-                        "1": {
-                            "name": "storage.modifier.mach"
-                        },
-                        "2": {
-                            "name": "keyword.declaration.mach"
-                        },
-                        "3": {
-                            "name": "entity.name.type.mach"
-                        }
-                    }
-                },
-                {
-                    "name": "meta.declaration.test.mach",
-                    "match": "(?<!\\.)\\b((?:(?:pub|ext)\\s+)*)(test)\\s+([A-Za-z_][A-Za-z0-9_]*)\\b",
-                    "captures": {
-                        "1": {
-                            "name": "storage.modifier.mach"
-                        },
-                        "2": {
-                            "name": "keyword.declaration.mach"
-                        },
-                        "3": {
-                            "name": "entity.name.function.test.mach"
-                        }
-                    }
-                },
-                {
-                    "name": "meta.declaration.binding.mach",
-                    "match": "\\b((?:(?:pub|ext)\\s+)*)(val|var)\\s+([A-Za-z_][A-Za-z0-9_]*)\\b",
-                    "captures": {
-                        "1": {
-                            "name": "storage.modifier.mach"
-                        },
-                        "2": {
-                            "name": "keyword.declaration.mach"
-                        },
-                        "3": {
-                            "name": "variable.other.definition.mach"
-                        }
-                    }
-                },
-                {
-                    "name": "meta.tag.construct.mach",
-                    "match": "\\b([A-Za-z_][A-Za-z0-9_]*)\\s*(?:\\[(?:[^\\[\\]]|\\[[^\\[\\]]*\\])*\\])?\\s*(\\.)([A-Za-z_][A-Za-z0-9_]*)(?=\\s*\\{)",
-                    "captures": {
-                        "1": {
-                            "name": "support.type.alias.mach"
-                        },
-                        "2": {
-                            "name": "punctuation.accessor.mach"
-                        },
-                        "3": {
-                            "name": "entity.name.tag.case.mach"
-                        }
-                    }
-                }
-            ]
-        },
-        "calls": {
-            "patterns": [
-                {
-                    "name": "meta.function.call.mach",
-                    "match": "\\b([A-Za-z_][A-Za-z0-9_]*)\\b(?=\\s*(?:\\[(?:[^\\[\\]]|\\[[^\\[\\]]*\\])*\\])?\\s*\\()",
-                    "captures": {
-                        "1": {
-                            "name": "entity.name.function.call.mach"
-                        }
-                    }
-                },
-                {
-                    "name": "meta.function.call.mach",
-                    "match": "(?<=\\.)([A-Za-z_][A-Za-z0-9_]*)\\b(?=\\s*(?:\\[(?:[^\\[\\]]|\\[[^\\[\\]]*\\])*\\])?\\s*\\()",
-                    "captures": {
-                        "1": {
-                            "name": "entity.name.function.call.mach"
-                        }
-                    }
+                    "name": "support.function.builtin.mach",
+                    "match": "\\$(?:type_of|zeroize)\\b"
                 }
             ]
         },
         "operators": {
             "patterns": [
                 {
+                    "name": "keyword.operator.spread.mach",
+                    "match": "\\.\\.\\."
+                },
+                {
                     "name": "keyword.operator.cast.mach",
                     "match": "::|:~|:>"
                 },
                 {
-                    "name": "keyword.operator.mach",
-                    "match": "==|!=|<=|>=|<<|>>|&&|\\|\\||\\.\\.\\.|\\+|-|\\*|/|%|\\^|&|\\||=|<|>|!|~|@|\\?"
+                    "name": "keyword.operator.logical.mach",
+                    "match": "&&|\\|\\|"
+                },
+                {
+                    "name": "keyword.operator.bitwise.shift.mach",
+                    "match": "<<|>>"
+                },
+                {
+                    "name": "keyword.operator.comparison.mach",
+                    "match": "==|!=|<=|>=|<|>"
+                },
+                {
+                    "name": "keyword.operator.assignment.mach",
+                    "match": "="
+                },
+                {
+                    "name": "keyword.operator.logical.mach",
+                    "match": "!"
+                },
+                {
+                    "name": "keyword.operator.arithmetic.mach",
+                    "match": "[+\\-*/%]"
+                },
+                {
+                    "name": "keyword.operator.bitwise.mach",
+                    "match": "[&|^~]"
+                },
+                {
+                    "name": "keyword.operator.address.mach",
+                    "match": "\\?"
+                },
+                {
+                    "name": "keyword.operator.dereference.mach",
+                    "match": "@"
                 }
             ]
         },
-        "identifiers": {
+        "punctuation": {
+            "patterns": [
+                {
+                    "name": "punctuation.terminator.mach",
+                    "match": ";"
+                },
+                {
+                    "name": "punctuation.separator.comma.mach",
+                    "match": ","
+                },
+                {
+                    "name": "punctuation.accessor.mach",
+                    "match": "\\."
+                },
+                {
+                    "name": "punctuation.separator.colon.mach",
+                    "match": ":"
+                },
+                {
+                    "name": "punctuation.definition.comptime.mach",
+                    "match": "\\$"
+                }
+            ]
+        },
+        "identifier": {
             "patterns": [
                 {
                     "name": "variable.other.mach",
-                    "match": "\\b[A-Za-z_][A-Za-z0-9_]*\\b"
+                    "match": "\\b[A-Za-z_]\\w*\\b"
+                }
+            ]
+        },
+        "asm": {
+            "patterns": [
+                {
+                    "name": "meta.asm.x86.mach",
+                    "begin": "(?:^|(?<=[;{}\\]]))\\s*\\b(asm)\\s+((?:x86)[^{\\n]*?)\\s*(\\{)",
+                    "end": "\\}",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "keyword.control.asm.mach"
+                        },
+                        "2": {
+                            "patterns": [
+                                {
+                                    "include": "#asm-head"
+                                }
+                            ]
+                        },
+                        "3": {
+                            "name": "punctuation.section.asm.begin.mach"
+                        }
+                    },
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.section.asm.end.mach"
+                        }
+                    },
+                    "contentName": "meta.embedded.block.asm.mach",
+                    "patterns": [
+                        {
+                            "include": "#asm-body-hash"
+                        }
+                    ]
+                },
+                {
+                    "name": "meta.asm.aarch64.mach",
+                    "begin": "(?:^|(?<=[;{}\\]]))\\s*\\b(asm)\\s+((?:arm|aarch64)[^{\\n]*?)\\s*(\\{)",
+                    "end": "\\}",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "keyword.control.asm.mach"
+                        },
+                        "2": {
+                            "patterns": [
+                                {
+                                    "include": "#asm-head"
+                                }
+                            ]
+                        },
+                        "3": {
+                            "name": "punctuation.section.asm.begin.mach"
+                        }
+                    },
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.section.asm.end.mach"
+                        }
+                    },
+                    "contentName": "meta.embedded.block.asm.mach",
+                    "patterns": [
+                        {
+                            "include": "#asm-body-slash"
+                        }
+                    ]
+                },
+                {
+                    "name": "meta.asm.riscv.mach",
+                    "begin": "(?:^|(?<=[;{}\\]]))\\s*\\b(asm)\\s+((?:rv|riscv)[^{\\n]*?)\\s*(\\{)",
+                    "end": "\\}",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "keyword.control.asm.mach"
+                        },
+                        "2": {
+                            "patterns": [
+                                {
+                                    "include": "#asm-head"
+                                }
+                            ]
+                        },
+                        "3": {
+                            "name": "punctuation.section.asm.begin.mach"
+                        }
+                    },
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.section.asm.end.mach"
+                        }
+                    },
+                    "contentName": "meta.embedded.block.asm.mach",
+                    "patterns": [
+                        {
+                            "include": "#asm-body-hash"
+                        }
+                    ]
+                },
+                {
+                    "name": "meta.asm.wasm.mach",
+                    "begin": "(?:^|(?<=[;{}\\]]))\\s*\\b(asm)\\s+((?:mvp|wasm)[^{\\n]*?)\\s*(\\{)",
+                    "end": "\\}",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "keyword.control.asm.mach"
+                        },
+                        "2": {
+                            "patterns": [
+                                {
+                                    "include": "#asm-head"
+                                }
+                            ]
+                        },
+                        "3": {
+                            "name": "punctuation.section.asm.begin.mach"
+                        }
+                    },
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.section.asm.end.mach"
+                        }
+                    },
+                    "contentName": "meta.embedded.block.asm.mach",
+                    "patterns": [
+                        {
+                            "include": "#asm-body-wasm"
+                        }
+                    ]
+                },
+                {
+                    "name": "meta.asm.mach",
+                    "begin": "(?:^|(?<=[;{}\\]]))\\s*\\b(asm)\\s+([A-Za-z_][^{\\n]*?)\\s*(\\{)",
+                    "end": "\\}",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "keyword.control.asm.mach"
+                        },
+                        "2": {
+                            "patterns": [
+                                {
+                                    "include": "#asm-head"
+                                }
+                            ]
+                        },
+                        "3": {
+                            "name": "punctuation.section.asm.begin.mach"
+                        }
+                    },
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.section.asm.end.mach"
+                        }
+                    },
+                    "contentName": "meta.embedded.block.asm.mach",
+                    "patterns": [
+                        {
+                            "include": "#asm-substitution"
+                        },
+                        {
+                            "include": "#asm-braces-generic"
+                        }
+                    ]
+                }
+            ]
+        },
+        "asm-head": {
+            "patterns": [
+                {
+                    "name": "invalid.deprecated.asm-head.mach",
+                    "match": "(?<![\\w.+,-])(?:x86_64|aarch64|riscv64|riscv32)\\s*$"
+                },
+                {
+                    "name": "entity.name.tag.asm-head.mach",
+                    "match": ".+"
+                }
+            ]
+        },
+        "asm-substitution": {
+            "patterns": [
+                {
+                    "name": "meta.interpolation.mach",
+                    "match": "(\\{)([A-Za-z_]\\w*)(\\})",
+                    "captures": {
+                        "1": {
+                            "name": "punctuation.section.interpolation.begin.mach"
+                        },
+                        "2": {
+                            "name": "variable.other.mach"
+                        },
+                        "3": {
+                            "name": "punctuation.section.interpolation.end.mach"
+                        }
+                    }
+                }
+            ]
+        },
+        "asm-common": {
+            "patterns": [
+                {
+                    "name": "comment.block.asm.mach",
+                    "begin": "/\\*",
+                    "end": "\\*/"
+                },
+                {
+                    "name": "string.quoted.double.asm.mach",
+                    "match": "\"(?:[^\"\\\\\\n]|\\\\.)*\"?"
+                },
+                {
+                    "name": "string.quoted.single.asm.mach",
+                    "match": "'(?:\\\\.|[^'\\\\\\n])'?"
+                },
+                {
+                    "include": "#asm-substitution"
+                },
+                {
+                    "match": "^\\s*(\\d+)(:)",
+                    "captures": {
+                        "1": {
+                            "name": "entity.name.label.asm.mach"
+                        },
+                        "2": {
+                            "name": "punctuation.separator.label.asm.mach"
+                        }
+                    }
+                },
+                {
+                    "match": "(?:^|\\G|(?<=;))\\s*([A-Za-z_][\\w.]*)",
+                    "captures": {
+                        "1": {
+                            "name": "keyword.other.instruction.asm.mach"
+                        }
+                    }
+                },
+                {
+                    "name": "constant.numeric.asm.mach",
+                    "match": "\\b(?:0x[0-9A-Fa-f]+|\\d+[bf]?)\\b"
+                }
+            ]
+        },
+        "asm-body-hash": {
+            "patterns": [
+                {
+                    "name": "comment.line.number-sign.asm.mach",
+                    "match": "#.*$"
+                },
+                {
+                    "include": "#asm-common"
+                },
+                {
+                    "begin": "\\{",
+                    "end": "\\}",
+                    "patterns": [
+                        {
+                            "include": "#asm-body-hash"
+                        }
+                    ]
+                }
+            ]
+        },
+        "asm-body-slash": {
+            "patterns": [
+                {
+                    "name": "comment.line.double-slash.asm.mach",
+                    "match": "//.*$"
+                },
+                {
+                    "name": "constant.numeric.immediate.asm.mach",
+                    "match": "#-?(?:0x[0-9A-Fa-f]+|\\d+)\\b"
+                },
+                {
+                    "include": "#asm-common"
+                },
+                {
+                    "begin": "\\{",
+                    "end": "\\}",
+                    "patterns": [
+                        {
+                            "include": "#asm-body-slash"
+                        }
+                    ]
+                }
+            ]
+        },
+        "asm-body-wasm": {
+            "patterns": [
+                {
+                    "name": "comment.line.double-semicolon.asm.mach",
+                    "match": ";;.*$"
+                },
+                {
+                    "include": "#asm-wasm-block-comment"
+                },
+                {
+                    "name": "string.quoted.double.asm.mach",
+                    "match": "\"(?:[^\"\\\\\\n]|\\\\.)*\"?"
+                },
+                {
+                    "include": "#asm-substitution"
+                },
+                {
+                    "name": "keyword.other.instruction.asm.mach",
+                    "match": "\\b[a-z][a-z0-9_]*(?:\\.[a-z0-9_]+)*\\b"
+                },
+                {
+                    "name": "constant.numeric.asm.mach",
+                    "match": "-?\\b(?:0x[0-9A-Fa-f]+|\\d+)\\b"
+                },
+                {
+                    "begin": "\\{",
+                    "end": "\\}",
+                    "patterns": [
+                        {
+                            "include": "#asm-body-wasm"
+                        }
+                    ]
+                }
+            ]
+        },
+        "asm-wasm-block-comment": {
+            "patterns": [
+                {
+                    "name": "comment.block.asm.mach",
+                    "begin": "\\(;",
+                    "end": ";\\)",
+                    "patterns": [
+                        {
+                            "include": "#asm-wasm-block-comment"
+                        }
+                    ]
+                }
+            ]
+        },
+        "asm-braces-generic": {
+            "patterns": [
+                {
+                    "begin": "\\{",
+                    "end": "\\}",
+                    "patterns": [
+                        {
+                            "include": "#asm-substitution"
+                        },
+                        {
+                            "include": "#asm-braces-generic"
+                        }
+                    ]
                 }
             ]
         }

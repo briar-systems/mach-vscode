@@ -1,0 +1,43 @@
+# SYNTAX TEST "source.mach" "words that are not keywords"
+
+val else: i64 = 1;
+#   ^^^^ variable.other.constant.mach
+val while: i64 = 2;
+val loop: i64 = 3;
+val match: i64 = 4;
+val return: i64 = 5;
+val break: i64 = 6;
+val continue: i64 = 7;
+val defer: i64 = 8;
+val struct: i64 = 9;
+val enum: i64 = 10;
+val switch: i64 = 11;
+val in: i64 = 12;
+val asm: i64 = 13;
+#   ^^^ variable.other.constant.mach - keyword.control.asm.mach
+val each: i64 = 14;
+val error: i64 = 15;
+
+pub fun words() i64 {
+    var brk: i64 = else + while + loop + match + return + break + continue;
+#       ^^^ variable.other.readwrite.mach
+#                  ^^^^ variable.other.mach
+#                         ^^^^^ variable.other.mach
+#                                 ^^^^ variable.other.mach
+#                                        ^^^^^ variable.other.mach
+#                                                ^^^^^^ variable.other.mach
+#                                                         ^^^^^ variable.other.mach
+#                                                                 ^^^^^^^^ variable.other.mach
+    brk = brk + defer + struct + enum + switch + in + asm + each + error;
+#   ^^^ variable.other.mach
+#               ^^^^^ variable.other.mach
+#                       ^^^^^^ variable.other.mach
+#                                ^^^^ variable.other.mach
+#                                       ^^^^^^ variable.other.mach
+#                                                ^^ variable.other.mach
+#                                                     ^^^ variable.other.mach
+#                                                           ^^^^ variable.other.mach
+#                                                                  ^^^^^ variable.other.mach
+    ret brk;
+#       ^^^ variable.other.mach
+}

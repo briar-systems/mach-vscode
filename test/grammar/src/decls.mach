@@ -1,0 +1,119 @@
+# SYNTAX TEST "source.mach" "declarations"
+
+pub def bool: u1;
+# <--- storage.modifier.mach
+#   ^^^ storage.type.mach
+#       ^^^^ entity.name.type.mach
+#             ^^ storage.type.primitive.mach
+pub def usize: u64;
+pub val true: bool = 1;
+#   ^^^ storage.type.mach
+#       ^^^^ variable.other.constant.mach
+#             ^^^^ support.type.std.mach
+pub val false: bool = 0;
+
+pub val LIMIT: u32 = 0xFF;
+var counter: i64;
+# <--- storage.type.mach
+#   ^^^^^^^ variable.other.readwrite.mach
+#          ^ punctuation.separator.type.mach
+def BinOp: fun(i64, i64) i64;
+#   ^^^^^ entity.name.type.mach
+#          ^^^ storage.type.function.mach
+#                        ^^^ storage.type.primitive.mach
+
+#[packed]
+# <-- punctuation.definition.attribute.begin.mach
+# ^^^^^^ meta.attribute.mach entity.name.function.decorator.mach
+#       ^ punctuation.definition.attribute.end.mach
+pub rec Point {
+#   ^^^ storage.type.struct.mach
+#       ^^^^^ entity.name.type.mach
+    x: i64;
+#   ^ variable.other.property.mach
+#      ^^^ storage.type.primitive.mach
+    y: i64;
+}
+
+uni Number { i: i64; f: f64; }
+# <--- storage.type.struct.mach
+#   ^^^^^^ entity.name.type.mach
+#                    ^ variable.other.property.mach
+
+pub rec Pair[T] {
+#            ^ entity.name.type.parameter.mach
+    a: T;
+#      ^ entity.name.type.mach
+    b: T;
+}
+
+pub tag Shape: u8 {
+#   ^^^ storage.type.enum.mach
+#       ^^^^^ entity.name.type.mach
+#              ^^ storage.type.primitive.mach
+    dot;
+#   ^^^ variable.other.enummember.mach
+    line: i64;
+#   ^^^^ variable.other.enummember.mach
+#         ^^^ storage.type.primitive.mach
+    square: i64;
+    #[deprecated("use square")]
+#     ^^^^^^^^^^ entity.name.function.decorator.mach
+#                ^^^^^^^^^^^^ string.quoted.double.mach
+    box: i64;
+}
+
+tag Reply[T]: u16 {
+#   ^^^^^ entity.name.type.mach
+#         ^ entity.name.type.parameter.mach
+#             ^^^ storage.type.primitive.mach
+    empty;
+    value: T;
+}
+
+#[inline("always")]
+# ^^^^^^ entity.name.function.decorator.mach
+#       ^ punctuation.definition.arguments.begin.mach
+pub fun add(a: i64, b: i64) i64 {
+#   ^^^ storage.type.function.mach
+#       ^^^ entity.name.function.mach
+#           ^ variable.parameter.mach
+#                           ^^^ storage.type.primitive.mach
+    ret a + b;
+#   ^^^ keyword.control.mach
+#         ^ keyword.operator.arithmetic.mach
+}
+
+pub fun larger[T](p: Pair[T]) T {
+#       ^^^^^^ entity.name.function.mach
+#              ^ entity.name.type.parameter.mach
+#                    ^^^^ entity.name.type.mach
+#                         ^ entity.name.type.mach
+#                             ^ entity.name.type.mach
+    if (p.a > p.b) { ret p.a; }
+    ret p.b;
+}
+
+#[symbol("strlen")]
+# ^^^^^^ entity.name.function.decorator.mach
+ext fun c_strlen(s: *u8) i64;
+# <--- storage.modifier.mach
+#       ^^^^^^^^ entity.name.function.mach
+#                   ^ storage.modifier.pointer.mach
+
+ext fun printf(fmt: *u8, ...) i32;
+#                        ^^^ keyword.operator.variadic.mach
+
+#[noreturn]
+# ^^^^^^^^ entity.name.function.decorator.mach
+ext fun abort();
+
+#[symbol("grammar_errno")] #[thread]
+#                            ^^^^^^ entity.name.function.decorator.mach
+var errno: i32;
+
+test add__small {
+# <---- storage.type.test.mach
+#    ^^^^^^^^^^ entity.name.function.test.mach
+    if (add(1, 2) != 3) { ret 1; }
+}

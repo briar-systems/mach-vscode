@@ -1,0 +1,91 @@
+# SYNTAX TEST "source.mach" "types"
+
+use grammar.decls.Pair;
+use grammar.decls.Point;
+use grammar.decls.bool;
+use grammar.decls.usize;
+
+val FLAG: u1 = 1;
+#         ^^ storage.type.primitive.mach
+val WIDE: u512 = 1;
+#         ^^^^ storage.type.primitive.mach
+val NEG: i256 = 0 - 1;
+#        ^^^^ storage.type.primitive.mach
+val HALF: f16 = 1.5f16;
+#         ^^^ storage.type.primitive.mach
+val RAW: ptr = nil;
+#        ^^^ storage.type.primitive.mach
+#              ^^^ constant.language.null.mach
+val NAME: [_]u8 = "mach";
+#         ^ punctuation.definition.array.begin.mach
+#          ^ variable.language.inferred-length.mach
+#            ^^ storage.type.primitive.mach
+val QUAD: [4]u8 = [4]u8{1, 2, 3, 4};
+#          ^ constant.numeric.decimal.mach
+var callback: fun(i64, i64) i64;
+#             ^^^ storage.type.function.mach
+#                           ^^^ storage.type.primitive.mach
+
+pub fun lanes(a: f32x4, b: f32x4) f32x4 {
+#                ^^^^^ storage.type.vector.mach
+#                                 ^^^^^ storage.type.vector.mach
+    ret a + b + f32x4{1.0, 2.0, 3.0, 4.0};
+#               ^^^^^ storage.type.vector.mach
+#                     ^^^ constant.numeric.float.mach
+}
+
+pub fun first_byte(v: u8x16) u8 {
+#                     ^^^^^ storage.type.vector.mach
+    ret v[0];
+}
+
+pub fun secret_xor(a: ^u8, b: *^[8]u8) ^u8 {
+#                     ^ storage.modifier.secret.mach
+#                             ^ storage.modifier.pointer.mach
+#                              ^ storage.modifier.secret.mach
+#                                ^ constant.numeric.decimal.mach
+#                                      ^ storage.modifier.secret.mach
+    ret a ^ b[0][1];
+#         ^ keyword.operator.bitwise.mach
+}
+
+pub fun reveal(a: ^u64) u64 {
+    ret a:>u64;
+#        ^^ keyword.operator.cast.mach
+#          ^^^ storage.type.primitive.mach
+}
+
+pub fun pair_of(a: i64) Pair[i64] {
+#                       ^^^^ entity.name.type.mach
+#                           ^ punctuation.definition.generic.begin.mach
+    ret Pair[i64]{a: a, b: a};
+#       ^^^^ entity.name.type.mach
+#            ^^^ storage.type.primitive.mach
+#                  ^ - punctuation.separator.type.mach
+}
+
+pub fun origin() Point {
+    ret Point{x: 0, y: 0};
+#       ^^^^^ entity.name.type.mach
+#             ^ variable.other.mach
+#              ^ punctuation.separator.colon.mach
+}
+
+pub fun width() usize {
+#               ^^^^^ support.type.std.mach
+    ret $size_of(usize);
+#       ^^^^^^^^ support.function.builtin.mach
+#                ^^^^^ support.type.std.mach
+}
+
+pub fun pointee(p: *Point) $pointee_of(*Point) {
+#                          ^^^^^^^^^^^ support.function.builtin.mach
+#                                       ^^^^^ entity.name.type.mach
+    ret @p;
+#       ^ keyword.operator.dereference.mach
+}
+
+pub fun is_set(b: bool) bool {
+#                 ^^^^ support.type.std.mach
+    ret b;
+}
