@@ -14,6 +14,7 @@ const machOld = process.env.MACH_OLD;
 const traceFile = process.env.MACH_TRACE_FILE;
 const folder = vscode.workspace.workspaceFolders[0].uri;
 const source = vscode.Uri.joinPath(folder, 'src', 'bin', 'main.mach');
+const manifest = vscode.Uri.joinPath(folder, 'mach.toml');
 const shown = [];
 
 let api;
@@ -56,6 +57,13 @@ function at(needle) {
     const offset = document.getText().indexOf(needle);
     assert.notEqual(offset, -1, `the fixture holds ${needle}`);
     return document.positionAt(offset);
+}
+
+async function rewrite(text, content) {
+    const edit = new vscode.WorkspaceEdit();
+    edit.replace(text.uri, new vscode.Range(text.positionAt(0), text.positionAt(text.getText().length)), content);
+    assert.ok(await vscode.workspace.applyEdit(edit));
+    assert.ok(await text.save());
 }
 
 function hoverText(hovers) {
@@ -103,12 +111,32 @@ const cases = [
         await diagnostics();
     }],
 
-    ['a valid mach.toml is not read as Mach source', async () => {
-        const manifest = vscode.Uri.joinPath(folder, 'mach.toml');
+    ['a valid mach.toml opened in the editor has no diagnostics', async () => {
         await vscode.window.showTextDocument(await vscode.workspace.openTextDocument(manifest));
-        // the answer to a request sent after the open arrives after whatever the open published
-        await vscode.commands.executeCommand('vscode.executeHoverProvider', manifest, new vscode.Position(0, 0));
-        assert.deepEqual(vscode.languages.getDiagnostics(manifest).map((found) => found.message), []);
+        // an answer about the source file arrives after anything the open could have published
+        await vscode.commands.executeCommand('vscode.executeHoverProvider', source, at('add(1, 2)'));
+        assert.deepEqual(vscode.languages.getDiagnostics(manifest), []);
+    }],
+
+    ['a manifest the compiler refuses is diagnosed on mach.toml and clears when fixed', async () => {
+        const text = await vscode.workspace.openTextDocument(manifest);
+        const valid = text.getText();
+        const broken = `${valid}\n[artifact.extra]\nkind = "bin"\nentry = "bin/extra.mach"\nout = "{project.work}/bin/extra{artifact.suffix}"\ntargets = ["*"]\n`;
+        await rewrite(text, broken);
+        const found = await until('a diagnostic on mach.toml', () => {
+            const now = vscode.languages.getDiagnostics(manifest);
+            return now.length > 0 ? now : null;
+        });
+        assert.equal(found.length, 1);
+        assert.equal(found[0].severity, vscode.DiagnosticSeverity.Error);
+        assert.equal(found[0].source, 'mach');
+        assert.match(found[0].message, /\[artifact\.extra\] cannot be loaded/);
+        assert.equal(found[0].range.start.line, text.positionAt(broken.indexOf('entry = "bin/extra.mach"')).line);
+        await rewrite(text, valid);
+        await until('mach.toml to be clear again', () => vscode.languages.getDiagnostics(manifest).length === 0);
+        // the manifest reached the server from disk and never as a document
+        assert.equal(fs.readFileSync(traceFile, 'utf8').includes(`"method":"textDocument/didOpen","params":{"textDocument":{"uri":"${manifest.toString()}"`), false);
+        assert.equal(fs.readFileSync(traceFile, 'utf8').includes(`"method":"textDocument/didOpen","params":{"textDocument":{"uri":"${source.toString()}"`), true);
     }],
 
     ['the trace file records the configuration the server read', async () => {
