@@ -4,6 +4,18 @@ All notable changes to this extension are documented here. The format follows [K
 
 ## [Unreleased]
 
+## [5.4.0] - 2026-12-04
+
+The extension starts the compiler's own language server, `mach lsp` (#41).
+
+### Added
+
+- A language client for `mach lsp`, the language server in the Mach compiler since 7.10: diagnostics, hover, go to definition and type definition, references, rename, document highlight, document and workspace symbols, folding and selection ranges, call hierarchy, semantic highlighting, inlay hints, signature help, quick fixes, formatting and completion. The server is the `mach` on `PATH`, or the one `mach.server.path` names, so it is the compiler you build with. Problems with the project itself are reported on its `mach.toml`.
+- Before it starts the server the extension runs `mach --version` once. With no compiler found, or one older than 7.10, it says so in one message and starts nothing. Syntax highlighting needs no compiler.
+- The language status item shows which compiler is serving, such as `mach 7.10.0`, with a Restart action, and the command `Mach: Restart Language Server` restarts it by hand.
+- The settings `mach.server.enabled`, `mach.server.path`, `mach.server.traceFile`, `mach.server.requestDeadlineMs` and `mach.trace.server`. A change to a `mach.server.*` setting restarts the server.
+- In a workspace that is not trusted the server still runs, and `mach.server.path` and `mach.server.traceFile` are read from user settings only.
+
 ## [5.3.0] - 2026-11-29
 
 Syntax highlighting now follows Mach 7, checked against mach 7.4.0 (#36).
@@ -54,7 +66,8 @@ Syntax highlighting now follows Mach 7, checked against mach 7.4.0 (#36).
 - The packaged license text is corrected to MIT. 5.1.0 shipped the Unlicense text from the original scaffold.
 - `package.json` declares `"license": "MIT"`.
 
-[Unreleased]: https://github.com/briar-systems/mach-vscode/compare/v5.3.0...HEAD
+[Unreleased]: https://github.com/briar-systems/mach-vscode/compare/v5.4.0...HEAD
+[5.4.0]: https://github.com/briar-systems/mach-vscode/compare/v5.3.0...v5.4.0
 [5.3.0]: https://github.com/briar-systems/mach-vscode/compare/v5.2.0...v5.3.0
 [5.2.0]: https://github.com/briar-systems/mach-vscode/compare/v5.1.2...v5.2.0
 [5.1.2]: https://github.com/briar-systems/mach-vscode/compare/v5.1.1...v5.1.2
