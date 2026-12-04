@@ -36,4 +36,4 @@ For the complete language specification, see the `doc/language/` directory in th
 - Report syntax gaps or highlighting bugs in the [mach-vscode](https://github.com/briar-systems/mach-vscode) repository
 - For language design issues, see the main [mach](https://github.com/briar-systems/mach) repository
 - `npm test` runs the grammar tests in `test/grammar`. Each file there is a Mach source file of assertion comments that also passes `mach check test/grammar`
-- Releases are published to the Marketplace by the `publish` workflow when a GitHub release is published
+- Releases are published to the Marketplace by the `CD` workflow (`cd.yml`) when a GitHub release is published
