@@ -14,6 +14,23 @@
   ],
   "icon": "mach_128.png",
   "main": "./extension.js",
+  "activationEvents": [
+    "workspaceContains:mach.toml"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "The language server runs in an untrusted workspace, and the workspace cannot name the compiler or the trace file: mach.server.path and mach.server.traceFile are then read from user settings only.",
+      "restrictedConfigurations": [
+        "mach.server.path",
+        "mach.server.traceFile"
+      ]
+    },
+    "virtualWorkspaces": {
+      "supported": "limited",
+      "description": "The language server reads a project from disk, so a virtual workspace gets syntax highlighting only."
+    }
+  },
   "scripts": {
     "test": "npm run test:grammar && npm run test:unit",
     "test:grammar": "vscode-tmgrammar-test \"test/grammar/**/*.mach\"",
@@ -43,7 +60,61 @@
         "scopeName": "source.mach",
         "path": "./syntaxes/mach.tmLanguage.json"
       }
-    ]
+    ],
+    "commands": [
+      {
+        "command": "mach.restartServer",
+        "title": "Restart Language Server",
+        "category": "Mach"
+      }
+    ],
+    "configuration": {
+      "title": "Mach",
+      "properties": {
+        "mach.server.enabled": {
+          "type": "boolean",
+          "default": true,
+          "scope": "window",
+          "markdownDescription": "Start the language server, `mach lsp`. The server is the Mach compiler itself, 7.10 or later."
+        },
+        "mach.server.path": {
+          "type": "string",
+          "default": "",
+          "scope": "machine-overridable",
+          "markdownDescription": "The Mach compiler that runs as the language server: an absolute path, or a name found on `PATH`. Empty means `mach` from `PATH`."
+        },
+        "mach.server.traceFile": {
+          "type": "string",
+          "default": "",
+          "scope": "machine-overridable",
+          "markdownDescription": "The file the server appends its trace to. A relative path is under the workspace root. Empty means the trace goes to the Mach Language Server output channel."
+        },
+        "mach.server.requestDeadlineMs": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "default": null,
+          "minimum": 1000,
+          "scope": "window",
+          "markdownDescription": "How long the server may spend on one message while a request waits for it, in milliseconds. Past it the waiting requests are cancelled and the analysis is restarted. Unset means the server default."
+        },
+        "mach.trace.server": {
+          "type": "string",
+          "enum": [
+            "messages",
+            "verbose"
+          ],
+          "enumDescriptions": [
+            "One line per message, and the server notes.",
+            "Also message bodies, which hold your source."
+          ],
+          "default": "messages",
+          "scope": "window",
+          "markdownDescription": "How much the trace records. The trace is on while the log level of the Mach Language Server output channel is Trace."
+        }
+      }
+    }
   },
   "repository": {
     "type": "git",
@@ -55,5 +126,8 @@
   "homepage": "https://github.com/briar-systems/mach-vscode#readme",
   "devDependencies": {
     "vscode-tmgrammar-test": "0.1.3"
+  },
+  "dependencies": {
+    "vscode-languageclient": "12.0.0"
   }
 }
