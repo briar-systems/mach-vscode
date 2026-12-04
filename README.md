@@ -33,7 +33,8 @@ The extension starts `mach lsp`, the language server that is part of the Mach co
 
 - It needs mach 7.10 or later, as `mach` on `PATH` or at the path in `mach.server.path`. Releases are on the [mach releases page](https://github.com/briar-systems/mach/releases)
 - It answers diagnostics, hover, go to definition and type definition, references, rename, document highlight, document and workspace symbols, folding and selection ranges, call hierarchy, semantic highlighting, inlay hints, signature help, quick fixes, formatting and completion
-- It serves `.mach` files and files named `mach.toml`, and starts when a Mach file is opened or the workspace root holds a `mach.toml`
+- It serves `.mach` files, and starts when a Mach file is opened or the workspace root holds a `mach.toml`
+- Problems with the project itself are reported on its `mach.toml`, when the project is loaded and when the file is saved. The server reads the manifest from disk, so an unsaved edit to it is not checked
 - The language status item (the `{}` in the status bar while a Mach file is open) shows which compiler is serving, such as `mach 7.10.0`, with the command it was started as and a Restart action
 - Before it starts the server the extension runs `mach --version` once. When no compiler is found, or the one found is older than 7.10, it says so in one message and starts nothing. A change to `mach.server.path` starts the server by itself, and after installing a compiler `Mach: Restart Language Server` does, with no window reload
 
@@ -51,6 +52,8 @@ The server reads its configuration once, when it starts, so a change to any `mac
 
 ### Tracing
 The trace is on while the log level of the `Mach Language Server` output channel is Trace. Set it from the gear in the Output panel, or with `Developer: Set Log Level...`. `mach.trace.server` then picks how much is recorded: `messages` is one line per message, and `verbose` adds the message bodies, which hold your source. The server writes its side of the trace to `mach.server.traceFile` when one is set, and to the output channel otherwise.
+
+`MACH_LSP_TRACE` in the environment does not survive in VS Code, because the client tells the server its own trace level, which is off unless the log level is Trace, each time any setting changes, and the server follows the last level it was told.
 
 ### Workspace Trust
 In a workspace you have not trusted the server still runs, and the workspace cannot name the program or the trace file: `mach.server.path` and `mach.server.traceFile` are read from your user settings only. In a trusted workspace they can be set per workspace.
