@@ -22,7 +22,11 @@ jobs:
           for f in package.json language-configuration.json syntaxes/*.json; do
             node -e 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"))' "$f"
           done
-      - run: node --check extension.js
+      - name: scripts parse
+        run: |
+          for f in extension.js lib/*.js test/unit/*.js; do
+            node --check "$f"
+          done
       - run: npm test
       - run: npx --yes @vscode/vsce package -o mach.vsix
       - uses: actions/upload-artifact@v7

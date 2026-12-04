@@ -15,7 +15,9 @@
   "icon": "mach_128.png",
   "main": "./extension.js",
   "scripts": {
-    "test": "vscode-tmgrammar-test \"test/grammar/**/*.mach\""
+    "test": "npm run test:grammar && npm run test:unit",
+    "test:grammar": "vscode-tmgrammar-test \"test/grammar/**/*.mach\"",
+    "test:unit": "node --test \"test/unit/*.test.js\""
   },
   "contributes": {
     "languages": [
