@@ -8,10 +8,7 @@ const CLIENT_ID = 'mach';
 const CLIENT_NAME = 'Mach Language Server';
 const RESTART_COMMAND = 'mach.restartServer';
 const PATH_SETTING = 'mach.server.path';
-const SELECTOR = [
-    { scheme: 'file', language: 'mach' },
-    { scheme: 'file', pattern: '**/mach.toml' },
-];
+const SELECTOR = [{ scheme: 'file', language: 'mach' }];
 const OPEN_RELEASES = 'Open Releases';
 const OPEN_SETTING = 'Open Setting';
 
