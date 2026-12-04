@@ -1,0 +1,10 @@
+# the sum of two integers
+fun add(a: i64,b: i64) i64 {
+    ret a+b;
+}
+
+#[symbol("main")]
+fun main(argc: i64, argv: **u8) i64 {
+    val sum: i64 = add(1, 2);
+    ret sum + missing;
+}

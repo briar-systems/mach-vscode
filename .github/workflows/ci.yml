@@ -24,7 +24,7 @@ jobs:
           done
       - name: scripts parse
         run: |
-          for f in extension.js lib/*.js test/unit/*.js; do
+          for f in extension.js lib/*.js test/unit/*.js test/integration/*.js; do
             node --check "$f"
           done
       - run: npm test
