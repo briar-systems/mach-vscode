@@ -168,6 +168,9 @@ function createSession(output, status) {
                 if (!closed) {
                     await start();
                 }
+            }).catch((error) => {
+                // a failure nothing above expects is logged, and the next restart still runs
+                output.error(`starting the language server failed: ${error.stack}`);
             });
         }
         return tail;
