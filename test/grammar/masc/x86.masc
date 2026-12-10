@@ -1,0 +1,51 @@
+# SYNTAX TEST "source.masc" "x86"
+
+    .intel_syntax noprefix
+#   ^^^^^^^^^^^^^ keyword.control.directive.masc
+#                 ^^^^^^^^ variable.other.masc
+    .type std.memory.raw_fill, @function
+#   ^^^^^ keyword.control.directive.masc
+#         ^^^^^^^^^^^^^^^^^^^ variable.other.masc
+#                              ^^^^^^^^^ entity.other.attribute-name.masc
+    .section .text, "ax", @progbits, unique, 1
+#                   ^^^^ string.quoted.double.masc
+#                         ^^^^^^^^^ entity.other.attribute-name.masc
+#                                            ^ constant.numeric.decimal.masc
+std.memory.raw_fill:
+# <------------------- entity.name.label.masc
+.Ltmp1:
+# <------ entity.name.label.masc
+    mov qword ptr [rsp - 24], rdi
+#   ^^^ support.function.builtin.masc
+#       ^^^^^ storage.modifier.masc
+#             ^^^ storage.modifier.masc
+#                  ^^^ variable.language.register.masc
+#                      ^ keyword.operator.masc
+#                        ^^ constant.numeric.decimal.masc
+#                             ^^^ variable.language.register.masc
+    call helper@PLT
+#   ^^^^ support.function.builtin.masc
+#        ^^^^^^ variable.other.masc
+#              ^^^^ entity.other.attribute-name.masc
+1:  lock add dword ptr fs:[rax + 4*rcx - 8], 1
+# <- entity.name.label.masc
+#   ^^^^ support.function.builtin.masc
+#        ^^^ support.function.builtin.masc
+#                      ^^ variable.language.register.masc
+#                                  ^^^ variable.language.register.masc
+    {vex3} vaddps zmm0 {k1}{z}, zmm1, dword ptr [rax]{1to16}
+#    ^^^^ entity.name.function.decorator.masc
+#          ^^^^^^ support.function.builtin.masc
+#                 ^^^^ variable.language.register.masc
+#                       ^^ variable.language.register.masc
+#                                                     ^^^^^ entity.other.attribute-name.masc
+    jne 1b
+#   ^^^ support.function.builtin.masc
+#       ^^ entity.name.label.masc
+    inc rdi; inc eax
+#            ^^^ support.function.builtin.masc
+#                ^^^ variable.language.register.masc
+    .byte 0xc1, 0xc1, 0x01  # rol ecx, 1
+#   ^^^^^ keyword.control.directive.masc
+#         ^^^^ constant.numeric.hex.masc
+#                           ^^^^^^^^^^^^ comment.line.number-sign.masc

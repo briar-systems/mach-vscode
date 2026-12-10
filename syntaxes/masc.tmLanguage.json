@@ -1,0 +1,335 @@
+{
+    "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+    "name": "masc",
+    "scopeName": "source.masc",
+    "fileTypes": [
+        "masc"
+    ],
+    "patterns": [
+        {
+            "include": "#comments"
+        },
+        {
+            "include": "#spirv-comment"
+        },
+        {
+            "name": "comment.line.number-sign.masc",
+            "match": "#.*$"
+        },
+        {
+            "include": "#wasm-list"
+        },
+        {
+            "include": "#label"
+        },
+        {
+            "include": "#directive"
+        },
+        {
+            "include": "#instruction"
+        },
+        {
+            "name": "punctuation.separator.statement.masc",
+            "match": ";"
+        }
+    ],
+    "repository": {
+        "comments": {
+            "patterns": [
+                {
+                    "name": "comment.block.masc",
+                    "begin": "/\\*",
+                    "end": "\\*/"
+                },
+                {
+                    "name": "comment.line.double-slash.masc",
+                    "match": "//.*$"
+                },
+                {
+                    "name": "comment.line.double-semicolon.masc",
+                    "match": ";;.*$"
+                },
+                {
+                    "include": "#wasm-block-comment"
+                },
+                {
+                    "name": "comment.line.number-sign.masc",
+                    "match": "#(?=\\s|$).*$"
+                }
+            ]
+        },
+        "wasm-block-comment": {
+            "name": "comment.block.masc",
+            "begin": "\\(;",
+            "end": ";\\)",
+            "patterns": [
+                {
+                    "include": "#wasm-block-comment"
+                }
+            ]
+        },
+        "escapes": {
+            "patterns": [
+                {
+                    "name": "constant.character.escape.masc",
+                    "match": "\\\\(?:x[0-9A-Fa-f]+|[0-7]{3}|[0-9A-Fa-f]{2}|[0-7]{1,2}|.)"
+                }
+            ]
+        },
+        "string": {
+            "name": "string.quoted.double.masc",
+            "begin": "\"",
+            "end": "\"|$",
+            "beginCaptures": {
+                "0": {
+                    "name": "punctuation.definition.string.begin.masc"
+                }
+            },
+            "endCaptures": {
+                "0": {
+                    "name": "punctuation.definition.string.end.masc"
+                }
+            },
+            "patterns": [
+                {
+                    "include": "#escapes"
+                }
+            ]
+        },
+        "character": {
+            "name": "string.quoted.single.masc",
+            "match": "'(?:\\\\(?:[0-7]{1,3}|.)|[^\\\\'\\n])'?"
+        },
+        "numbers": {
+            "patterns": [
+                {
+                    "name": "constant.numeric.float.masc",
+                    "match": "(?<![\\w.$%@])(?:0[xX][0-9A-Fa-f]+(?:\\.[0-9A-Fa-f]*)?[pP][+-]?\\d+|\\d+\\.\\d+(?:[eE][+-]?\\d+)?|\\d+[eE][+-]?\\d+)(?![\\w.$])"
+                },
+                {
+                    "name": "meta.broadcast.masc",
+                    "match": "(?<![\\w.$%@])\\d+to\\d+(?![\\w.$])",
+                    "captures": {
+                        "0": {
+                            "name": "entity.other.attribute-name.masc"
+                        }
+                    }
+                },
+                {
+                    "name": "entity.name.label.masc",
+                    "match": "(?<![\\w.$%@])\\d+[bf](?![\\w.$])"
+                },
+                {
+                    "name": "constant.numeric.hex.masc",
+                    "match": "(?<![\\w.$%@])0[xX][0-9A-Fa-f_]+(?![\\w.$])"
+                },
+                {
+                    "name": "constant.numeric.binary.masc",
+                    "match": "(?<![\\w.$%@])0[bB][01_]+(?![\\w.$])"
+                },
+                {
+                    "name": "constant.numeric.octal.masc",
+                    "match": "(?<![\\w.$%@])0[oO][0-7_]+(?![\\w.$])"
+                },
+                {
+                    "name": "constant.numeric.decimal.masc",
+                    "match": "(?<![\\w.$%@])\\d[\\d_]*(?![\\w.$])"
+                }
+            ]
+        },
+        "operand": {
+            "patterns": [
+                {
+                    "include": "#comments"
+                },
+                {
+                    "include": "#string"
+                },
+                {
+                    "include": "#character"
+                },
+                {
+                    "match": "(#)(?=\\S)",
+                    "captures": {
+                        "1": {
+                            "name": "punctuation.definition.immediate.masc"
+                        }
+                    }
+                },
+                {
+                    "name": "entity.other.attribute-name.masc",
+                    "match": ":[A-Za-z_]\\w*:"
+                },
+                {
+                    "name": "entity.other.attribute-name.masc",
+                    "match": "@[A-Za-z_]\\w*"
+                },
+                {
+                    "name": "entity.other.attribute-name.masc",
+                    "match": "%[A-Za-z_]\\w*(?=\\()"
+                },
+                {
+                    "name": "variable.other.masc",
+                    "match": "%[\\w.$]+"
+                },
+                {
+                    "include": "#numbers"
+                },
+                {
+                    "name": "variable.language.register.masc",
+                    "match": "(?<![\\w.$%@])(?i:[re]?(?:ax|bx|cx|dx|si|di|sp|bp|ip)|[abcd][lh]|(?:si|di|sp|bp)l|r(?:[0-9]|[12][0-9]|3[01])[dwb]?|[xyz]mm(?:[0-9]|[12][0-9]|3[01])|k[0-7]|mm[0-7]|st|[cdefgs]s|cr[0-9]+|dr[0-7]|tmm[0-7]|[xwbhsdqvz](?:[0-9]|[12][0-9]|3[01])(?:\\.[0-9]*[bhsdq])?|p(?:[0-9]|1[0-5])|[xw]zr|w?sp|lr|fp|za|nzcv|fpcr|fpsr|[xfv](?:[0-9]|[12][0-9]|3[01])|zero|ra|gp|tp|t[0-6]|s(?:[0-9]|1[01])|a[0-7]|ft(?:[0-9]|1[01])|fs(?:[0-9]|1[01])|fa[0-7])(?![\\w.$])"
+                },
+                {
+                    "name": "storage.modifier.masc",
+                    "match": "(?<![\\w.$%@])(?i:byte|word|dword|fword|qword|tbyte|oword|xmmword|ymmword|zmmword|ptr|lsl|lsr|asr|ror|msl|[us]xt[bhwx])(?![\\w.$])"
+                },
+                {
+                    "name": "variable.other.masc",
+                    "match": "(?<![\\w.$])[A-Za-z_.$][\\w.$]*"
+                },
+                {
+                    "name": "keyword.operator.masc",
+                    "match": "<<|>>|==|!=|<>|<=|>=|&&|\\|\\||[-+*/%|&^~!<>=]"
+                },
+                {
+                    "name": "punctuation.separator.masc",
+                    "match": ","
+                },
+                {
+                    "name": "punctuation.separator.masc",
+                    "match": ":"
+                },
+                {
+                    "name": "punctuation.section.brackets.masc",
+                    "match": "[\\[\\]{}()]"
+                }
+            ]
+        },
+        "label": {
+            "match": "(?:^|(?<=;)|(?<=:))\\s*([A-Za-z_.$][\\w.$]*|\"(?:[^\"\\\\]|\\\\.)*\"|\\d+)(:)",
+            "captures": {
+                "1": {
+                    "name": "entity.name.label.masc"
+                },
+                "2": {
+                    "name": "punctuation.separator.label.masc"
+                }
+            }
+        },
+        "spirv-comment": {
+            "name": "comment.line.semicolon.masc",
+            "match": "^\\s*;.*$"
+        },
+        "directive": {
+            "begin": "(?:^|(?<=;)|(?<=:))\\s*(\\.[A-Za-z_][\\w.$]*)(?![\\w.$])",
+            "end": "(?=$|;|//|/\\*|#(?:\\s|$))",
+            "beginCaptures": {
+                "1": {
+                    "name": "keyword.control.directive.masc"
+                }
+            },
+            "patterns": [
+                {
+                    "include": "#operand"
+                }
+            ]
+        },
+        "instruction": {
+            "begin": "(?:^|(?<=;)|(?<=:))\\s*(?:(%[\\w.$]+)\\s*(=)\\s*)?((?:\\{\\w+\\}\\s*)*)(?:((?i:lock|rep|repe|repz|repne|repnz|addr16|addr32|data16|data32|notrack|xacquire|xrelease))\\s+(?=[A-Za-z_]))?([A-Za-z_][\\w.$]*)(?![\\w.$])",
+            "end": "(?=$|;|//|/\\*|#(?:\\s|$))",
+            "beginCaptures": {
+                "1": {
+                    "name": "variable.other.masc"
+                },
+                "2": {
+                    "name": "keyword.operator.masc"
+                },
+                "3": {
+                    "patterns": [
+                        {
+                            "match": "(\\{)(\\w+)(\\})",
+                            "captures": {
+                                "1": {
+                                    "name": "punctuation.definition.attribute.masc"
+                                },
+                                "2": {
+                                    "name": "entity.name.function.decorator.masc"
+                                },
+                                "3": {
+                                    "name": "punctuation.definition.attribute.masc"
+                                }
+                            }
+                        }
+                    ]
+                },
+                "4": {
+                    "name": "support.function.builtin.masc"
+                },
+                "5": {
+                    "name": "support.function.builtin.masc"
+                }
+            },
+            "patterns": [
+                {
+                    "include": "#operand"
+                }
+            ]
+        },
+        "wasm-list": {
+            "begin": "(\\()(?!;)\\s*([A-Za-z_][\\w.$]*)?",
+            "end": "\\)",
+            "beginCaptures": {
+                "1": {
+                    "name": "punctuation.section.parens.begin.masc"
+                },
+                "2": {
+                    "patterns": [
+                        {
+                            "name": "support.function.builtin.masc",
+                            "match": ".*\\..*"
+                        },
+                        {
+                            "name": "keyword.other.masc",
+                            "match": ".+"
+                        }
+                    ]
+                }
+            },
+            "endCaptures": {
+                "0": {
+                    "name": "punctuation.section.parens.end.masc"
+                }
+            },
+            "patterns": [
+                {
+                    "include": "#comments"
+                },
+                {
+                    "include": "#wasm-list"
+                },
+                {
+                    "include": "#string"
+                },
+                {
+                    "include": "#numbers"
+                },
+                {
+                    "name": "variable.other.masc",
+                    "match": "\\$[\\w.$]*"
+                },
+                {
+                    "name": "storage.type.primitive.masc",
+                    "match": "(?<![\\w.$%@])(?:i32|i64|f32|f64|v128|funcref|externref|anyref|exnref|func|extern)(?![\\w.$])"
+                },
+                {
+                    "name": "support.function.builtin.masc",
+                    "match": "(?<![\\w.$])[A-Za-z_][\\w.]*"
+                },
+                {
+                    "name": "keyword.operator.masc",
+                    "match": "[-+=:]"
+                }
+            ]
+        }
+    }
+}
