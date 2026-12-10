@@ -1,0 +1,30 @@
+// SYNTAX TEST "source.masc" "aarch64"
+
+sum:
+// <--- entity.name.label.masc
+    add sp, sp, #1, lsl #12
+//  ^^^ support.function.builtin.masc
+//      ^^ variable.language.register.masc
+//              ^ punctuation.definition.immediate.masc
+//               ^ constant.numeric.decimal.masc
+//                  ^^^ storage.modifier.masc
+//                       ^^ constant.numeric.decimal.masc
+    stp x29, x30, [sp, #-16]!
+//      ^^^ variable.language.register.masc
+//                       ^^ constant.numeric.decimal.masc
+    add x9, x9, :lo12:table   // the low twelve bits
+//              ^^^^^^ entity.other.attribute-name.masc
+//                    ^^^^^ variable.other.masc
+//                            ^^^^^^^^^^^^^^^^^^^^^^ comment.line.double-slash.masc
+    ld1 { v0.16b, v1.16b }, [x0]
+//        ^^^^^^ variable.language.register.masc
+//                           ^^ variable.language.register.masc
+    fmov d0, #-1.25000000
+//       ^^ variable.language.register.masc
+//             ^^^^^^^^^^ constant.numeric.float.masc
+    b.eq 2f
+//  ^^^^ support.function.builtin.masc
+//       ^^ entity.name.label.masc
+2:  ret
+// <- entity.name.label.masc
+//  ^^^ support.function.builtin.masc

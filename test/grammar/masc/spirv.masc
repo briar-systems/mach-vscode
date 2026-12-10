@@ -1,0 +1,12 @@
+; SYNTAX TEST "source.masc" "spir-v"
+
+    OpCapability Shader
+;   ^^^^^^^^^^^^ support.function.builtin.masc
+    OpEntryPoint GLCompute %1 "main"
+;   ^^^^^^^^^^^^ support.function.builtin.masc
+;                          ^^ variable.other.masc
+;                             ^^^^^^ string.quoted.double.masc
+    %5 = OpConstant %3 0.5
+;   ^^ variable.other.masc
+;        ^^^^^^^^^^ support.function.builtin.masc
+;                      ^^^ constant.numeric.float.masc

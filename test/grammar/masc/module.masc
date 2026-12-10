@@ -1,0 +1,23 @@
+;; SYNTAX TEST "source.masc" "webassembly"
+
+(module
+  (type (func (param i32 i32) (result i32)))
+;; ^^^^ keyword.other.masc
+;;             ^^^^^ keyword.other.masc
+;;                   ^^^ storage.type.primitive.masc
+  (func $add (param $a i32) (result i32)
+;; ^^^^ keyword.other.masc
+;;      ^^^^ variable.other.masc
+;;      ^^ variable.other.masc
+    local.get $a
+;;  ^^^^^^^^^ support.function.builtin.masc
+;;            ^^ variable.other.masc
+    i64.load offset=8 align=4  ;; a load
+;;           ^^^^^^ support.function.builtin.masc
+;;                  ^ constant.numeric.decimal.masc
+;;                             ^^^^^^^^^ comment.line.double-semicolon.masc
+    i32.add)
+;;  ^^^^^^^ support.function.builtin.masc
+  (data (i32.const 0) "hi\0a"))
+;;       ^^^^^^^^^ support.function.builtin.masc
+;;                       ^^^ string.quoted.double.masc constant.character.escape.masc

@@ -1,0 +1,22 @@
+# SYNTAX TEST "source.masc" "riscv"
+
+    .option arch, rv64i2p1_m2p0_zbb1p0
+#   ^^^^^^^ keyword.control.directive.masc
+.Ltmp12:
+# <------- entity.name.label.masc
+    auipc a0, %pcrel_hi(table)
+#   ^^^^^ support.function.builtin.masc
+#         ^^ variable.language.register.masc
+#             ^^^^^^^^^ entity.other.attribute-name.masc
+#                       ^^^^^ variable.other.masc
+    addi a0, a0, %pcrel_lo(.Ltmp12)
+#                          ^^^^^^^ variable.other.masc
+    lw a1, %lo(factor)(a1)
+#          ^^^ entity.other.attribute-name.masc
+#              ^^^^^^ variable.other.masc
+#                      ^^ variable.language.register.masc
+    c.addi16sp sp, -64  # risc-v comments run from #
+#   ^^^^^^^^^^ support.function.builtin.masc
+#              ^^ variable.language.register.masc
+#                   ^^ constant.numeric.decimal.masc
+#                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ comment.line.number-sign.masc
