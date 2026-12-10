@@ -4,6 +4,16 @@ All notable changes to this extension are documented here. The format follows [K
 
 ## [Unreleased]
 
+## [5.5.0] - 2026-12-10
+
+Syntax highlighting for mach's intermediate and assembly listings: mirl (`.mirl`) and masc (`.masc`) files (#45, #47).
+
+### Added
+
+- A `mirl` language for `.mirl` files, with a TextMate grammar and a language configuration for `#` comments, brackets and indentation (#45). Keywords, types, opcodes, callees, labels and branch targets, values and parameters, attributes, literals and comments are colored. Opcodes are scoped by where they stand, at the head of an operation, and attributes read the same inline or on lines of their own, as mirl 0.15 writes them.
+- A `masc` language for `.masc` files, the assembly listings mach's `--emit asm` writes, with a TextMate grammar and a language configuration for `#` line comments, `/* */` block comments, brackets and indentation (#47). Mnemonics, x86 prefixes, directives, labels and numbered label references, encoding forms such as `{vex3}`, registers and operand words such as `qword ptr` and `lsl`, specifiers such as `@PLT`, `:lo12:` and `%hi(...)`, AArch64's `#` immediates, literals and comments are colored, along with SPIR-V ids and the WebAssembly text's list heads, instructions, value types and `$` names. Toggle comment writes `#`, which is the comment of x86 and RISC-V but not of AArch64.
+- Opening a `.mirl` or `.masc` file activates the extension and starts `mach lsp`, as opening a `.mach` file does. The server is only ever sent `.mach` documents.
+
 ## [5.4.0] - 2026-12-04
 
 The extension starts the compiler's own language server, `mach lsp` (#41).
