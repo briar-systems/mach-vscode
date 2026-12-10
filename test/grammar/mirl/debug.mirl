@@ -1,0 +1,46 @@
+# SYNTAX TEST "source.mirl" "debug table"
+
+debug {
+# <----- keyword.other.debug.mirl
+    directory = "/work";
+#   ^^^^^^^^^ keyword.other.debug.mirl
+    file f0 = "a.mach";
+#   ^^^^ keyword.other.debug.mirl
+#        ^^ variable.other.constant.mirl
+    loc l0 = f0:3:1;
+#   ^^^ keyword.other.debug.mirl
+#       ^^ variable.other.constant.mirl
+    type t0 = "i32" "i32" base(signed, 32);
+#   ^^^^ keyword.other.debug.mirl
+#                         ^^^^ keyword.other.mirl
+#                              ^^^^^^ variable.other.enummember.mirl
+    type t1 = "point.Point" "point.Point" structure(T0) {"x": t0 field 0};
+#                                         ^^^^^^^^^ keyword.other.mirl
+#                                                   ^^ entity.name.type.mirl
+#                                                                ^^^^^ keyword.other.mirl
+    var v0 = "x": t0 at l0 parameter 0;
+#   ^^^ keyword.other.debug.mirl
+#       ^^ variable.other.constant.mirl
+#                          ^^^^^^^^^ keyword.other.mirl
+}
+
+fun f(x: i32) i32 {
+    bind v0 = x;
+#             ^ variable.other.mirl
+    val a: i32 = add(x, 1) at l0 in s0;
+#                                ^^ keyword.other.mirl
+#                                   ^^ variable.other.constant.mirl
+    val s: ptr = alloca[i32, pointer: ptr]() holds [v0][32, 32];
+#                ^^^^^^ support.function.builtin.mirl
+#                            ^^^^^^^ variable.other.property.mirl
+#                                            ^^^^^ keyword.other.mirl
+#                                                   ^^ variable.other.constant.mirl
+    val d: i64 = asm["nop" {dst: out reg(0) i64, src: in mem i64} reads under "rv64i"](x);
+#                ^^^ support.function.builtin.mirl
+#                           ^^^ variable.parameter.mirl
+#                                ^^^ storage.modifier.mirl
+#                                                                 ^^^^^ keyword.other.mirl
+#                                                                       ^^^^^ keyword.other.mirl
+    { val t: i64 = shl(a, 1); ret(t); }
+#                             ^^^ support.function.builtin.mirl
+}

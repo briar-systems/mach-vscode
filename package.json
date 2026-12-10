@@ -33,7 +33,7 @@
   },
   "scripts": {
     "test": "npm run test:grammar && npm run test:unit",
-    "test:grammar": "vscode-tmgrammar-test \"test/grammar/**/*.mach\"",
+    "test:grammar": "vscode-tmgrammar-test \"test/grammar/**/*.mach\" \"test/grammar/**/*.mirl\"",
     "test:unit": "node --test \"test/unit/*.test.js\"",
     "test:integration": "node test/integration/run.js"
   },
@@ -53,6 +53,16 @@
           "light": "./mach_file_icon.svg",
           "dark": "./mach_file_icon.svg"
         }
+      },
+      {
+        "id": "mirl",
+        "aliases": [
+          "mirl"
+        ],
+        "extensions": [
+          ".mirl"
+        ],
+        "configuration": "./mirl-language-configuration.json"
       }
     ],
     "grammars": [
@@ -60,6 +70,11 @@
         "language": "mach",
         "scopeName": "source.mach",
         "path": "./syntaxes/mach.tmLanguage.json"
+      },
+      {
+        "language": "mirl",
+        "scopeName": "source.mirl",
+        "path": "./syntaxes/mirl.tmLanguage.json"
       }
     ],
     "commands": [
