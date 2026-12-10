@@ -544,6 +544,34 @@
         "binding-declaration": {
             "patterns": [
                 {
+                    "begin": "\\b(val)\\s*(\\()",
+                    "end": "\\)",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "storage.type.mirl"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "match": "\\b([A-Za-z_][A-Za-z0-9_]*)\\s*(:)(?!:)",
+                            "captures": {
+                                "1": {
+                                    "name": "variable.other.readwrite.mirl"
+                                },
+                                "2": {
+                                    "name": "punctuation.separator.type.mirl"
+                                }
+                            }
+                        },
+                        {
+                            "include": "#types"
+                        },
+                        {
+                            "include": "#punctuation"
+                        }
+                    ]
+                },
+                {
                     "match": "\\b(val|var)\\s+([A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*|\"(?:[^\"\\\\]|\\\\.)*\")",
                     "captures": {
                         "1": {
@@ -630,7 +658,7 @@
                     }
                 },
                 {
-                    "match": "\\b([A-Za-z_][A-Za-z0-9_]*)\\s*(:)(?!:)\\s*(in|out|inout|none)\\b",
+                    "match": "\\b([A-Za-z_][A-Za-z0-9_]*)\\s*(:)(?!:)\\s*(in|out|inout|none)\\s+([A-Za-z_][A-Za-z0-9_]*)\\b",
                     "captures": {
                         "1": {
                             "name": "variable.parameter.mirl"
@@ -640,6 +668,9 @@
                         },
                         "3": {
                             "name": "storage.modifier.mirl"
+                        },
+                        "4": {
+                            "name": "keyword.other.mirl"
                         }
                     }
                 },
@@ -717,7 +748,7 @@
         "immediate-values": {
             "patterns": [
                 {
-                    "match": "\\b([A-Za-z_][A-Za-z0-9_]*)\\s*(:)(?!:)\\s*(in|out|inout|none)\\b",
+                    "match": "\\b([A-Za-z_][A-Za-z0-9_]*)\\s*(:)(?!:)\\s*(in|out|inout|none)\\s+([A-Za-z_][A-Za-z0-9_]*)\\b",
                     "captures": {
                         "1": {
                             "name": "variable.parameter.mirl"
@@ -727,6 +758,9 @@
                         },
                         "3": {
                             "name": "storage.modifier.mirl"
+                        },
+                        "4": {
+                            "name": "keyword.other.mirl"
                         }
                     }
                 },
@@ -827,6 +861,10 @@
                 },
                 {
                     "include": "#literals"
+                },
+                {
+                    "name": "storage.type.vector.mirl",
+                    "match": "\\bvec\\b(?=\\[)"
                 },
                 {
                     "match": "\\b([A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*)(?=[\\[(])",

@@ -19,7 +19,7 @@ jobs:
       - run: npm ci
       - name: manifests and grammar parse
         run: |
-          for f in package.json language-configuration.json syntaxes/*.json; do
+          for f in package.json *language-configuration.json syntaxes/*.json; do
             node -e 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"))' "$f"
           done
       - name: scripts parse
