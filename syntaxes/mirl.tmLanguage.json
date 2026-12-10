@@ -1,0 +1,1109 @@
+{
+    "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+    "name": "mirl",
+    "scopeName": "source.mirl",
+    "fileTypes": [
+        "mirl"
+    ],
+    "patterns": [
+        {
+            "include": "#code"
+        }
+    ],
+    "repository": {
+        "comments": {
+            "patterns": [
+                {
+                    "name": "comment.line.number-sign.mirl",
+                    "match": "(#)(?!\\[).*$",
+                    "captures": {
+                        "1": {
+                            "name": "punctuation.definition.comment.mirl"
+                        }
+                    }
+                }
+            ]
+        },
+        "escapes": {
+            "patterns": [
+                {
+                    "name": "constant.character.escape.mirl",
+                    "match": "\\\\(?:\\\\|\"|x[0-9A-Fa-f]{2})"
+                },
+                {
+                    "name": "invalid.illegal.unrecognized-escape.mirl",
+                    "match": "\\\\."
+                }
+            ]
+        },
+        "string": {
+            "name": "string.quoted.double.mirl",
+            "begin": "\"",
+            "end": "\"",
+            "beginCaptures": {
+                "0": {
+                    "name": "punctuation.definition.string.begin.mirl"
+                }
+            },
+            "endCaptures": {
+                "0": {
+                    "name": "punctuation.definition.string.end.mirl"
+                }
+            },
+            "patterns": [
+                {
+                    "include": "#escapes"
+                }
+            ]
+        },
+        "numbers": {
+            "patterns": [
+                {
+                    "name": "constant.numeric.hex.mirl",
+                    "match": "(?<![\\w.])-?0x[0-9A-Fa-f][0-9A-Fa-f_]*\\b"
+                },
+                {
+                    "name": "constant.numeric.decimal.mirl",
+                    "match": "(?<![\\w.])-?[0-9][0-9_]*\\b"
+                }
+            ]
+        },
+        "constants": {
+            "patterns": [
+                {
+                    "name": "constant.language.mirl",
+                    "match": "\\b(?:zero|unavailable)\\b"
+                },
+                {
+                    "match": "\\b(spec)\\s*(?=\\()",
+                    "captures": {
+                        "1": {
+                            "name": "keyword.other.mirl"
+                        }
+                    }
+                }
+            ]
+        },
+        "literals": {
+            "patterns": [
+                {
+                    "include": "#string"
+                },
+                {
+                    "include": "#numbers"
+                },
+                {
+                    "include": "#constants"
+                },
+                {
+                    "match": "(\\?)\\s*([A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*|\"(?:[^\"\\\\]|\\\\.)*\")",
+                    "captures": {
+                        "1": {
+                            "name": "keyword.operator.address.mirl"
+                        },
+                        "2": {
+                            "name": "variable.other.mirl"
+                        }
+                    }
+                }
+            ]
+        },
+        "builtin-types": {
+            "patterns": [
+                {
+                    "name": "storage.type.vector.mirl",
+                    "match": "\\bvec\\b(?=\\[)"
+                },
+                {
+                    "name": "storage.type.primitive.mirl",
+                    "match": "\\b(?:i[0-9]+|f16|f32|f64|bf16|handle(?=\\[)|ptr(?!\\.))\\b(?!\\.)"
+                }
+            ]
+        },
+        "type-words": {
+            "patterns": [
+                {
+                    "match": "(?<=handle\\[)\\s*([A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*)",
+                    "captures": {
+                        "1": {
+                            "name": "entity.name.type.mirl"
+                        }
+                    }
+                },
+                {
+                    "name": "storage.modifier.mirl",
+                    "match": "\\b(?:sext|zext|packed|signed)\\b"
+                },
+                {
+                    "name": "keyword.other.mirl",
+                    "match": "\\b(?:stride|align)\\b"
+                },
+                {
+                    "name": "storage.modifier.secret.mirl",
+                    "match": "\\^"
+                },
+                {
+                    "name": "keyword.operator.variadic.mirl",
+                    "match": "\\.\\.\\."
+                },
+                {
+                    "match": "\\b(fun)\\b(?=\\s*[\\[(])",
+                    "captures": {
+                        "1": {
+                            "name": "storage.type.function.mirl"
+                        }
+                    }
+                }
+            ]
+        },
+        "named-type": {
+            "patterns": [
+                {
+                    "name": "entity.name.type.mirl",
+                    "match": "(?<=: |:|\\^|\\]|::|\\) |\\(|, |,)\\b(?!(?:i[0-9]+|f16|f32|f64|bf16|ptr|handle|vec)\\b)[A-Za-z_][A-Za-z0-9_]*\\b(?=\\s*[,);={\\]]|\\s+(?:at|sext|zext)\\b|\\s*$)"
+                }
+            ]
+        },
+        "types": {
+            "patterns": [
+                {
+                    "include": "#builtin-types"
+                },
+                {
+                    "include": "#type-words"
+                },
+                {
+                    "include": "#named-type"
+                }
+            ]
+        },
+        "cast": {
+            "patterns": [
+                {
+                    "match": "(::)\\s*(\\^?)\\s*((?:i[0-9]+|f16|f32|f64|bf16|ptr|handle|vec))\\b",
+                    "captures": {
+                        "1": {
+                            "name": "keyword.operator.cast.mirl"
+                        },
+                        "2": {
+                            "name": "storage.modifier.secret.mirl"
+                        },
+                        "3": {
+                            "name": "storage.type.primitive.mirl"
+                        }
+                    }
+                },
+                {
+                    "match": "(::)\\s*(\\^?)\\s*([A-Za-z_][A-Za-z0-9_]*)",
+                    "captures": {
+                        "1": {
+                            "name": "keyword.operator.cast.mirl"
+                        },
+                        "2": {
+                            "name": "storage.modifier.secret.mirl"
+                        },
+                        "3": {
+                            "name": "entity.name.type.mirl"
+                        }
+                    }
+                }
+            ]
+        },
+        "punctuation": {
+            "patterns": [
+                {
+                    "name": "punctuation.terminator.mirl",
+                    "match": ";"
+                },
+                {
+                    "name": "punctuation.separator.comma.mirl",
+                    "match": ","
+                },
+                {
+                    "name": "keyword.operator.assignment.mirl",
+                    "match": "="
+                },
+                {
+                    "name": "keyword.operator.arithmetic.mirl",
+                    "match": "[+-]"
+                },
+                {
+                    "name": "punctuation.separator.colon.mirl",
+                    "match": ":"
+                }
+            ]
+        },
+        "decorator-arguments": {
+            "patterns": [
+                {
+                    "include": "#literals"
+                },
+                {
+                    "match": "\\b([A-Za-z_][A-Za-z0-9_]*)\\s*(:)(?!:)",
+                    "captures": {
+                        "1": {
+                            "name": "variable.other.property.mirl"
+                        },
+                        "2": {
+                            "name": "punctuation.separator.colon.mirl"
+                        }
+                    }
+                },
+                {
+                    "include": "#builtin-types"
+                },
+                {
+                    "include": "#type-words"
+                },
+                {
+                    "match": "\\b([A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*)(?=\\()",
+                    "captures": {
+                        "1": {
+                            "name": "support.function.builtin.mirl"
+                        }
+                    }
+                },
+                {
+                    "begin": "\\(",
+                    "end": "\\)",
+                    "patterns": [
+                        {
+                            "include": "#decorator-arguments"
+                        }
+                    ]
+                },
+                {
+                    "begin": "\\[",
+                    "end": "\\]",
+                    "patterns": [
+                        {
+                            "include": "#decorator-arguments"
+                        }
+                    ]
+                },
+                {
+                    "begin": "\\{",
+                    "end": "\\}",
+                    "patterns": [
+                        {
+                            "include": "#decorator-arguments"
+                        }
+                    ]
+                },
+                {
+                    "name": "variable.other.enummember.mirl",
+                    "match": "\\b[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*\\b"
+                },
+                {
+                    "include": "#punctuation"
+                }
+            ]
+        },
+        "decorators": {
+            "patterns": [
+                {
+                    "name": "meta.attribute.mirl",
+                    "begin": "#\\[",
+                    "end": "\\]",
+                    "beginCaptures": {
+                        "0": {
+                            "name": "punctuation.definition.attribute.begin.mirl"
+                        }
+                    },
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.definition.attribute.end.mirl"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "match": "\\G\\s*([A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*)",
+                            "captures": {
+                                "1": {
+                                    "name": "entity.name.function.decorator.mirl"
+                                }
+                            }
+                        },
+                        {
+                            "begin": "\\(",
+                            "end": "\\)",
+                            "beginCaptures": {
+                                "0": {
+                                    "name": "punctuation.definition.arguments.begin.mirl"
+                                }
+                            },
+                            "endCaptures": {
+                                "0": {
+                                    "name": "punctuation.definition.arguments.end.mirl"
+                                }
+                            },
+                            "patterns": [
+                                {
+                                    "include": "#decorator-arguments"
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        "header": {
+            "patterns": [
+                {
+                    "match": "^\\s*(mirl)\\b",
+                    "captures": {
+                        "1": {
+                            "name": "keyword.control.directive.mirl"
+                        }
+                    }
+                },
+                {
+                    "begin": "\\b(target|language)\\s*(\\{)",
+                    "end": "\\}",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "keyword.control.directive.mirl"
+                        },
+                        "2": {
+                            "name": "punctuation.section.block.begin.mirl"
+                        }
+                    },
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.section.block.end.mirl"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "match": "\\b([A-Za-z_][A-Za-z0-9_]*)\\s*(:)",
+                            "captures": {
+                                "1": {
+                                    "name": "variable.other.property.mirl"
+                                },
+                                "2": {
+                                    "name": "punctuation.separator.colon.mirl"
+                                }
+                            }
+                        },
+                        {
+                            "include": "#literals"
+                        },
+                        {
+                            "include": "#punctuation"
+                        }
+                    ]
+                }
+            ]
+        },
+        "typedef": {
+            "patterns": [
+                {
+                    "name": "meta.type.declaration.mirl",
+                    "begin": "\\b(rec|uni)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+                    "end": "\\}",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "storage.type.struct.mirl"
+                        },
+                        "2": {
+                            "name": "entity.name.type.mirl"
+                        }
+                    },
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.section.block.end.mirl"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#comments"
+                        },
+                        {
+                            "match": "\\b([A-Za-z_][A-Za-z0-9_]*)\\s*(:)(?!:)",
+                            "captures": {
+                                "1": {
+                                    "name": "variable.other.property.mirl"
+                                },
+                                "2": {
+                                    "name": "punctuation.separator.type.mirl"
+                                }
+                            }
+                        },
+                        {
+                            "match": "\\b(at)\\b",
+                            "captures": {
+                                "1": {
+                                    "name": "keyword.other.mirl"
+                                }
+                            }
+                        },
+                        {
+                            "include": "#types"
+                        },
+                        {
+                            "include": "#numbers"
+                        },
+                        {
+                            "include": "#punctuation"
+                        }
+                    ]
+                }
+            ]
+        },
+        "debug": {
+            "patterns": [
+                {
+                    "name": "meta.debug.mirl",
+                    "begin": "\\b(debug)\\s*(\\{)",
+                    "end": "\\}",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "keyword.other.debug.mirl"
+                        },
+                        "2": {
+                            "name": "punctuation.section.block.begin.mirl"
+                        }
+                    },
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.section.block.end.mirl"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#debug-entries"
+                        }
+                    ]
+                }
+            ]
+        },
+        "debug-entries": {
+            "patterns": [
+                {
+                    "include": "#comments"
+                },
+                {
+                    "match": "\\b(directory|file|loc|site|type|var)\\b(?=\\s+(?:[A-Za-z_][A-Za-z0-9_]*\\s*)?=)",
+                    "captures": {
+                        "1": {
+                            "name": "keyword.other.debug.mirl"
+                        }
+                    }
+                },
+                {
+                    "name": "keyword.other.mirl",
+                    "match": "\\b(?:base|structure|union|tagged|enumeration|array|pointer|function|own|outside|open|discriminant|field|payload|parameter|at|in)\\b"
+                },
+                {
+                    "name": "variable.other.enummember.mirl",
+                    "match": "\\b(?:signed|unsigned|float|boolean|character|address)\\b"
+                },
+                {
+                    "name": "variable.other.constant.mirl",
+                    "match": "\\b[flstv][0-9]+\\b"
+                },
+                {
+                    "begin": "\\{",
+                    "end": "\\}",
+                    "patterns": [
+                        {
+                            "include": "#debug-entries"
+                        }
+                    ]
+                },
+                {
+                    "include": "#string"
+                },
+                {
+                    "include": "#numbers"
+                },
+                {
+                    "name": "entity.name.type.mirl",
+                    "match": "\\b[A-Za-z_][A-Za-z0-9_]*\\b"
+                },
+                {
+                    "include": "#punctuation"
+                }
+            ]
+        },
+        "function-declaration": {
+            "patterns": [
+                {
+                    "match": "\\b(fun)\\s+([A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*|\"(?:[^\"\\\\]|\\\\.)*\")",
+                    "captures": {
+                        "1": {
+                            "name": "storage.type.function.mirl"
+                        },
+                        "2": {
+                            "name": "entity.name.function.mirl"
+                        }
+                    }
+                }
+            ]
+        },
+        "binding-declaration": {
+            "patterns": [
+                {
+                    "begin": "\\b(val)\\s*(\\()",
+                    "end": "\\)",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "storage.type.mirl"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "match": "\\b([A-Za-z_][A-Za-z0-9_]*)\\s*(:)(?!:)",
+                            "captures": {
+                                "1": {
+                                    "name": "variable.other.readwrite.mirl"
+                                },
+                                "2": {
+                                    "name": "punctuation.separator.type.mirl"
+                                }
+                            }
+                        },
+                        {
+                            "include": "#types"
+                        },
+                        {
+                            "include": "#punctuation"
+                        }
+                    ]
+                },
+                {
+                    "match": "\\b(val|var)\\s+([A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*|\"(?:[^\"\\\\]|\\\\.)*\")",
+                    "captures": {
+                        "1": {
+                            "name": "storage.type.mirl"
+                        },
+                        "2": {
+                            "name": "variable.other.readwrite.mirl"
+                        }
+                    }
+                },
+                {
+                    "match": "\\b(val|var)\\b",
+                    "captures": {
+                        "1": {
+                            "name": "storage.type.mirl"
+                        }
+                    }
+                }
+            ]
+        },
+        "bind": {
+            "patterns": [
+                {
+                    "match": "\\b(bind)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+                    "captures": {
+                        "1": {
+                            "name": "keyword.other.mirl"
+                        },
+                        "2": {
+                            "name": "variable.other.constant.mirl"
+                        }
+                    }
+                },
+                {
+                    "match": "(?<==)\\s*(?!unavailable\\b|zero\\b)([A-Za-z_][A-Za-z0-9_]*)(?=\\s*;)",
+                    "captures": {
+                        "1": {
+                            "name": "variable.other.mirl"
+                        }
+                    }
+                }
+            ]
+        },
+        "modifiers": {
+            "patterns": [
+                {
+                    "name": "storage.modifier.mirl",
+                    "match": "\\b(?:pub|ext)\\b(?!\\.)"
+                }
+            ]
+        },
+        "label": {
+            "patterns": [
+                {
+                    "match": "^\\s*([A-Za-z_][A-Za-z0-9_]*)(?=\\s*(?:\\([^;]*\\))?\\s*:\\s*(?:#.*)?$)",
+                    "captures": {
+                        "1": {
+                            "name": "entity.name.label.mirl"
+                        }
+                    }
+                }
+            ]
+        },
+        "immediates": {
+            "begin": "(?<=[\\w\\]])\\[",
+            "end": "\\]",
+            "beginCaptures": {
+                "0": {
+                    "name": "punctuation.definition.generic.begin.mirl"
+                }
+            },
+            "endCaptures": {
+                "0": {
+                    "name": "punctuation.definition.generic.end.mirl"
+                }
+            },
+            "patterns": [
+                {
+                    "match": "\\G\\s*(?!(?:i[0-9]+|f16|f32|f64|bf16|ptr|handle|vec)\\b|op\\b|fun\\b)([A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*)(?=\\s*[,\\]])",
+                    "captures": {
+                        "1": {
+                            "name": "entity.name.type.mirl"
+                        }
+                    }
+                },
+                {
+                    "match": "\\b([A-Za-z_][A-Za-z0-9_]*)\\s*(:)(?!:)\\s*(in|out|inout|none)\\s+([A-Za-z_][A-Za-z0-9_]*)\\b",
+                    "captures": {
+                        "1": {
+                            "name": "variable.parameter.mirl"
+                        },
+                        "2": {
+                            "name": "punctuation.separator.colon.mirl"
+                        },
+                        "3": {
+                            "name": "storage.modifier.mirl"
+                        },
+                        "4": {
+                            "name": "keyword.other.mirl"
+                        }
+                    }
+                },
+                {
+                    "match": "\\b([A-Za-z_][A-Za-z0-9_]*)\\s*(:)(?!:)\\s*(?:(?!(?:i[0-9]+|f16|f32|f64|bf16|ptr|handle|vec)\\b|fun\\b)([A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*)\\b(?![\\[(.]))?",
+                    "captures": {
+                        "1": {
+                            "name": "variable.other.property.mirl"
+                        },
+                        "2": {
+                            "name": "punctuation.separator.colon.mirl"
+                        },
+                        "3": {
+                            "name": "variable.other.enummember.mirl"
+                        }
+                    }
+                },
+                {
+                    "name": "keyword.other.mirl",
+                    "match": "\\b(?:op|reads|writes|under|points|public|secret|all)\\b"
+                },
+                {
+                    "include": "#literals"
+                },
+                {
+                    "include": "#types"
+                },
+                {
+                    "match": "\\b([A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*)(?=\\()",
+                    "captures": {
+                        "1": {
+                            "name": "support.function.builtin.mirl"
+                        }
+                    }
+                },
+                {
+                    "include": "#immediates"
+                },
+                {
+                    "begin": "\\[",
+                    "end": "\\]",
+                    "patterns": [
+                        {
+                            "include": "#immediate-values"
+                        }
+                    ]
+                },
+                {
+                    "begin": "\\(",
+                    "end": "\\)",
+                    "patterns": [
+                        {
+                            "include": "#immediate-values"
+                        }
+                    ]
+                },
+                {
+                    "begin": "\\{",
+                    "end": "\\}",
+                    "patterns": [
+                        {
+                            "include": "#immediate-values"
+                        }
+                    ]
+                },
+                {
+                    "name": "variable.other.enummember.mirl",
+                    "match": "\\b[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*\\b"
+                },
+                {
+                    "include": "#punctuation"
+                }
+            ]
+        },
+        "immediate-values": {
+            "patterns": [
+                {
+                    "match": "\\b([A-Za-z_][A-Za-z0-9_]*)\\s*(:)(?!:)\\s*(in|out|inout|none)\\s+([A-Za-z_][A-Za-z0-9_]*)\\b",
+                    "captures": {
+                        "1": {
+                            "name": "variable.parameter.mirl"
+                        },
+                        "2": {
+                            "name": "punctuation.separator.colon.mirl"
+                        },
+                        "3": {
+                            "name": "storage.modifier.mirl"
+                        },
+                        "4": {
+                            "name": "keyword.other.mirl"
+                        }
+                    }
+                },
+                {
+                    "match": "\\b([A-Za-z_][A-Za-z0-9_]*)\\s*(:)(?!:)\\s*(?:(?!(?:i[0-9]+|f16|f32|f64|bf16|ptr|handle|vec)\\b|fun\\b)([A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*)\\b(?![\\[(.]))?",
+                    "captures": {
+                        "1": {
+                            "name": "variable.other.property.mirl"
+                        },
+                        "2": {
+                            "name": "punctuation.separator.colon.mirl"
+                        },
+                        "3": {
+                            "name": "variable.other.enummember.mirl"
+                        }
+                    }
+                },
+                {
+                    "name": "keyword.other.mirl",
+                    "match": "\\b(?:op|reads|writes|under|points|public|secret|all)\\b"
+                },
+                {
+                    "include": "#literals"
+                },
+                {
+                    "include": "#types"
+                },
+                {
+                    "match": "\\b([A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*)(?=\\()",
+                    "captures": {
+                        "1": {
+                            "name": "support.function.builtin.mirl"
+                        }
+                    }
+                },
+                {
+                    "include": "#immediates"
+                },
+                {
+                    "begin": "\\[",
+                    "end": "\\]",
+                    "patterns": [
+                        {
+                            "include": "#immediate-values"
+                        }
+                    ]
+                },
+                {
+                    "begin": "\\(",
+                    "end": "\\)",
+                    "patterns": [
+                        {
+                            "include": "#immediate-values"
+                        }
+                    ]
+                },
+                {
+                    "begin": "\\{",
+                    "end": "\\}",
+                    "patterns": [
+                        {
+                            "include": "#immediate-values"
+                        }
+                    ]
+                },
+                {
+                    "name": "variable.other.enummember.mirl",
+                    "match": "\\b[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*\\b"
+                },
+                {
+                    "include": "#punctuation"
+                }
+            ]
+        },
+        "operands": {
+            "begin": "\\(",
+            "end": "\\)",
+            "beginCaptures": {
+                "0": {
+                    "name": "punctuation.definition.arguments.begin.mirl"
+                }
+            },
+            "endCaptures": {
+                "0": {
+                    "name": "punctuation.definition.arguments.end.mirl"
+                }
+            },
+            "patterns": [
+                {
+                    "include": "#operand"
+                }
+            ]
+        },
+        "operand": {
+            "patterns": [
+                {
+                    "include": "#cast"
+                },
+                {
+                    "include": "#literals"
+                },
+                {
+                    "name": "storage.type.vector.mirl",
+                    "match": "\\bvec\\b(?=\\[)"
+                },
+                {
+                    "match": "\\b([A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*)(?=[\\[(])",
+                    "captures": {
+                        "1": {
+                            "name": "support.function.builtin.mirl"
+                        }
+                    }
+                },
+                {
+                    "include": "#immediates"
+                },
+                {
+                    "include": "#operands"
+                },
+                {
+                    "begin": "\\{",
+                    "end": "\\}",
+                    "patterns": [
+                        {
+                            "include": "#operand"
+                        }
+                    ]
+                },
+                {
+                    "name": "variable.other.mirl",
+                    "match": "\\b[A-Za-z_][A-Za-z0-9_]*\\b"
+                },
+                {
+                    "include": "#punctuation"
+                }
+            ]
+        },
+        "operation": {
+            "patterns": [
+                {
+                    "begin": "(?:^|(?<=[=\\];{]))\\s*(?!(?:val|var|bind|fun|pub|ext|rec|uni|debug|mirl|target|language)\\b(?!\\.))\\b(call(?:\\.[A-Za-z_][A-Za-z0-9_]*)?)\\b",
+                    "end": "(?=;)",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "support.function.builtin.mirl"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#immediates"
+                        },
+                        {
+                            "match": "(?:(?<=\\])|(?<=call)|(?<=\\.[A-Za-z_][A-Za-z0-9_]*))\\s*([A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*|\"(?:[^\"\\\\]|\\\\.)*\")(?=\\s*\\()",
+                            "captures": {
+                                "1": {
+                                    "name": "entity.name.function.call.mirl"
+                                }
+                            }
+                        },
+                        {
+                            "include": "#cast"
+                        },
+                        {
+                            "include": "#literals"
+                        },
+                        {
+                            "include": "#operands"
+                        },
+                        {
+                            "include": "#operation-tail"
+                        }
+                    ]
+                },
+                {
+                    "begin": "(?:^|(?<=[=\\];{]))\\s*(?!(?:val|var|bind|fun|pub|ext|rec|uni|debug|mirl|target|language)\\b(?!\\.))\\b([A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*)(?=[\\[(]|\\s+[A-Za-z_0-9])",
+                    "end": "(?=;)",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "support.function.builtin.mirl"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#immediates"
+                        },
+                        {
+                            "include": "#operands"
+                        },
+                        {
+                            "include": "#operation-tail"
+                        },
+                        {
+                            "match": "\\b([0-9]+)\\s*(:)",
+                            "captures": {
+                                "1": {
+                                    "name": "constant.numeric.decimal.mirl"
+                                },
+                                "2": {
+                                    "name": "punctuation.separator.colon.mirl"
+                                }
+                            }
+                        },
+                        {
+                            "match": "-([0-9]+)\\s*(:)",
+                            "captures": {
+                                "1": {
+                                    "name": "constant.numeric.decimal.mirl"
+                                },
+                                "2": {
+                                    "name": "punctuation.separator.colon.mirl"
+                                }
+                            }
+                        },
+                        {
+                            "name": "entity.name.label.mirl",
+                            "match": "\\b[A-Za-z_][A-Za-z0-9_]*\\b"
+                        },
+                        {
+                            "include": "#punctuation"
+                        }
+                    ]
+                }
+            ]
+        },
+        "operation-tail": {
+            "patterns": [
+                {
+                    "match": "\\b(at|in)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+                    "captures": {
+                        "1": {
+                            "name": "keyword.other.mirl"
+                        },
+                        "2": {
+                            "name": "variable.other.constant.mirl"
+                        }
+                    }
+                },
+                {
+                    "begin": "\\b(holds)\\s*(\\[)",
+                    "end": "\\]",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "keyword.other.mirl"
+                        },
+                        "2": {
+                            "name": "punctuation.definition.array.begin.mirl"
+                        }
+                    },
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.definition.array.end.mirl"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "name": "variable.other.constant.mirl",
+                            "match": "\\b[A-Za-z_][A-Za-z0-9_]*\\b"
+                        },
+                        {
+                            "include": "#punctuation"
+                        }
+                    ]
+                },
+                {
+                    "begin": "(?<=\\])\\s*\\[",
+                    "end": "\\]",
+                    "patterns": [
+                        {
+                            "include": "#numbers"
+                        },
+                        {
+                            "include": "#punctuation"
+                        }
+                    ]
+                }
+            ]
+        },
+        "name-colon": {
+            "patterns": [
+                {
+                    "match": "\\b([A-Za-z_][A-Za-z0-9_]*)\\s*(:)(?!:)",
+                    "captures": {
+                        "1": {
+                            "name": "variable.parameter.mirl"
+                        },
+                        "2": {
+                            "name": "punctuation.separator.type.mirl"
+                        }
+                    }
+                }
+            ]
+        },
+        "code": {
+            "patterns": [
+                {
+                    "include": "#comments"
+                },
+                {
+                    "include": "#decorators"
+                },
+                {
+                    "include": "#debug"
+                },
+                {
+                    "include": "#header"
+                },
+                {
+                    "include": "#typedef"
+                },
+                {
+                    "include": "#function-declaration"
+                },
+                {
+                    "include": "#binding-declaration"
+                },
+                {
+                    "include": "#bind"
+                },
+                {
+                    "include": "#modifiers"
+                },
+                {
+                    "include": "#label"
+                },
+                {
+                    "include": "#operation"
+                },
+                {
+                    "include": "#name-colon"
+                },
+                {
+                    "include": "#cast"
+                },
+                {
+                    "include": "#literals"
+                },
+                {
+                    "include": "#types"
+                },
+                {
+                    "include": "#punctuation"
+                }
+            ]
+        }
+    }
+}

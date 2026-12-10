@@ -1,0 +1,106 @@
+# SYNTAX TEST "source.mirl" "body"
+
+mirl "0.14.0";
+# <---- keyword.control.directive.mirl
+language { name: "mach", code: 0x804d };
+# <-------- keyword.control.directive.mirl
+#                        ^^^^ variable.other.property.mirl
+#                              ^^^^^^ constant.numeric.hex.mirl
+
+rec Weight { id: i32; w: i64 at 8; }
+# <--- storage.type.struct.mirl
+#   ^^^^^^ entity.name.type.mirl
+#            ^^ variable.other.property.mirl
+#                            ^^ keyword.other.mirl
+uni Either packed align 8 { a: i32; b: f32; }
+#          ^^^^^^ storage.modifier.mirl
+#                                      ^^^ storage.type.primitive.mirl
+
+val weights: [3]Weight = {{1, 10}, {2, 20}, {3, 30}};
+#   ^^^^^^^ variable.other.readwrite.mirl
+#               ^^^^^^ entity.name.type.mirl
+#                             ^^ constant.numeric.decimal.mirl
+pub var wide: vec[4, i32] = zero;
+#             ^^^ storage.type.vector.mirl
+#                           ^^^^ constant.language.mirl
+
+ext fun printf(ptr, ...) i32;
+#                   ^^^ keyword.operator.variadic.mirl
+ext fun narrow(i8 sext) i16 zext;
+#                 ^^^^ storage.modifier.mirl
+#                           ^^^^ storage.modifier.mirl
+
+pub fun total(items: ptr, n: i64) i64 {
+    br head(0, 0::i64);
+#   ^^ support.function.builtin.mirl
+#      ^^^^ entity.name.label.mirl
+#                keyword.operator.cast.mirl
+head(i: i64, acc: i64):
+# <---- entity.name.label.mirl
+#    ^ variable.parameter.mirl
+    val more: i1 = lt.u(i, n);
+#                  ^^^^ support.function.builtin.mirl
+    cbr(more) body, done;
+#       ^^^^ variable.other.mirl
+#             ^^^^ entity.name.label.mirl
+#                   ^^^^ entity.name.label.mirl
+body:
+# <---- entity.name.label.mirl
+    val item: ptr = ptr.index[[3]Weight](items, i);
+#                   ^^^^^^^^^ support.function.builtin.mirl
+#                                ^^^^^^ entity.name.type.mirl
+    val field: ptr = ptr.member[Weight, member: w](item);
+#                                       ^^^^^^ variable.other.property.mirl
+#                                               ^ variable.other.enummember.mirl
+    val old: i64 = atomic.add[order: seq_cst](?weights, 1) at l0;
+#                                    ^^^^^^^ variable.other.enummember.mirl
+#                                             ^ keyword.operator.address.mirl
+#                                              ^^^^^^^ variable.other.mirl
+#                                                          ^^ keyword.other.mirl
+#                                                             ^^ variable.other.constant.mirl
+    val t: i64 = call total(field, 3);
+#                ^^^^ support.function.builtin.mirl
+#                     ^^^^^ entity.name.function.call.mirl
+    bind v0 = ext.s[i64](add(t, 4));
+#   ^^^^ keyword.other.mirl
+#        ^^ variable.other.constant.mirl
+#             ^^^^^ support.function.builtin.mirl
+#                        ^^^ support.function.builtin.mirl
+    bind v1 = unavailable;
+#             ^^^^^^^^^^^ constant.language.mirl
+    val z: i64 = select(more, zero::i64, t);
+#                             ^^^^ constant.language.mirl
+    switch(t) done, 4: head(t, acc);
+#   ^^^^^^ support.function.builtin.mirl
+#             ^^^^ entity.name.label.mirl
+#                   ^ constant.numeric.decimal.mirl
+#                      ^^^^ entity.name.label.mirl
+done:
+    ret(acc);
+}
+
+fun g(spec: i64, vec: vec[4, i32]) i64 {
+#     ^^^^ variable.parameter.mirl
+#                ^^^ variable.parameter.mirl
+#                     ^^^ storage.type.vector.mirl
+    val ptr: ptr = inttoptr[ptr](spec);
+#       ^^^ variable.other.readwrite.mirl
+#            ^^^ storage.type.primitive.mirl
+#                                ^^^^ variable.other.mirl
+    val (op: i64, o: i1) = add.ov.s(spec, 1);
+#        ^^ variable.other.readwrite.mirl
+#                 ^ variable.other.readwrite.mirl
+    val h: i64 = call holds(ptr, 1::i64) at l0;
+#                     ^^^^^ entity.name.function.call.mirl
+#                           ^^^ variable.other.mirl
+    store(ptr, vec[4, i32]{0, 0, 0, 0});
+#              ^^^ storage.type.vector.mirl
+    cbr(o) zero, one;
+#          ^^^^ entity.name.label.mirl
+#                ^^^ entity.name.label.mirl
+zero:
+# <---- entity.name.label.mirl
+    ret(op);
+one:
+    ret(h);
+}

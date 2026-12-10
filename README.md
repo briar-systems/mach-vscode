@@ -25,6 +25,7 @@ For the complete language specification, see the `doc/language/` directory in th
   - Inline assembly `asm <selection> { ... }` with each instruction set's comments (`#` on x86 and RISC-V, `//` on aarch64, `;;` on WebAssembly) and `{name}` operands
   - Number literals with type suffixes, character and string escapes, and multi-line `\\` strings
   - `bool`, `usize`, `isize`, `char` and `str` are std names, not keywords: they are scoped as library types where a type is written, and `true` and `false` as constants
+- Syntax highlighting for mirl (`.mirl`), the text form of [mirl](https://github.com/briar-systems/mirl)'s IR that mach's `--emit ir` writes: its keywords, types, opcodes (told apart by where they stand), callees, block labels and branch targets, values, attributes on the line of what they mark or on lines of their own, literals, comments, inline assembly and the debug table
 - Line comments with `#`, including toggle comment
 - Bracket and quote auto-closing and surrounding pairs, and indentation after an open bracket
 
@@ -66,7 +67,7 @@ In a workspace you have not trusted the server still runs, and the workspace can
 ## Contributing
 - Report syntax gaps or highlighting bugs in the [mach-vscode](https://github.com/briar-systems/mach-vscode) repository
 - For language design issues, see the main [mach](https://github.com/briar-systems/mach) repository
-- `npm test` runs the grammar tests in `test/grammar` and the unit tests in `test/unit`. Each grammar file is a Mach source file of assertion comments that also passes `mach check test/grammar`. The unit tests cover `lib/server.js`, which holds everything about the language server that does not need VS Code: the command, the version check and the options sent to the server
+- `npm test` runs the grammar tests in `test/grammar` and the unit tests in `test/unit`. Each grammar file is a Mach source file of assertion comments that also passes `mach check test/grammar`. The mirl grammar's files are in `test/grammar/mirl`, outside the Mach project. The unit tests cover `lib/server.js`, which holds everything about the language server that does not need VS Code: the command, the version check and the options sent to the server
 - `npm run test:integration` drives the extension in a real VS Code against a real `mach lsp`, over the small project in `test/integration/fixture`. It runs locally and is not a CI job. `MACH` names the compiler to test against, 7.10 or later. `MACH_OLD` names a compiler older than 7.10 for the case that refuses one, which is skipped without it. `VSCODE` names the editor's own executable, such as `/usr/share/code/code` and not the `code` launcher script. Without it a copy of VS Code is downloaded into `.vscode-test`, where everything else the suite writes also goes. On Linux the editor runs headless and opens no window
 
   ```sh

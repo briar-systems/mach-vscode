@@ -1,0 +1,50 @@
+# SYNTAX TEST "source.mirl" "attributes"
+
+target { arch: "x86_64", sys: "linux", env: "gnu", abi: "sysv", isa: "x86-64" };
+# <------ keyword.control.directive.mirl
+#        ^^^^ variable.other.property.mirl
+#              ^^^^^^^^ string.quoted.double.mirl
+
+# attributes on lines of their own, as mirl writes them, and on the line of what they mark
+#[align(4)]
+# <-- punctuation.definition.attribute.begin.mirl
+# ^^^^^ entity.name.function.decorator.mirl
+#       ^ constant.numeric.decimal.mirl
+#         ^ punctuation.definition.attribute.end.mirl
+#[spirv.storage(12)]
+# ^^^^^^^^^^^^^ entity.name.function.decorator.mirl
+ext var data: T0;
+# <--- storage.modifier.mirl
+#   ^^^ storage.type.mirl
+#       ^^^^ variable.other.readwrite.mirl
+#             ^^ entity.name.type.mirl
+
+# a comment between the attributes and the function they mark
+#[constant_time(soft)]
+#               ^^^^ variable.other.enummember.mirl
+#[secret_parameters(0 [8, 8])]
+#                   ^ constant.numeric.decimal.mirl
+#                      ^ constant.numeric.decimal.mirl
+pub fun probe(p: ptr, n: ^i64) i64 {
+# <--- storage.modifier.mirl
+#   ^^^ storage.type.function.mirl
+#       ^^^^^ entity.name.function.mirl
+#             ^ variable.parameter.mirl
+#                ^^^ storage.type.primitive.mirl
+#                        ^ storage.modifier.secret.mirl
+    #[kept]
+#   ^^ punctuation.definition.attribute.begin.mirl
+#     ^^^^ entity.name.function.decorator.mirl
+    store(p, n);
+#   ^^^^^ support.function.builtin.mirl
+#         ^ variable.other.mirl
+    #[public] val w: i64 = load[i64](p);
+#     ^^^^^^ entity.name.function.decorator.mirl
+#             ^^^ storage.type.mirl
+#                 ^ variable.other.readwrite.mirl
+#                          ^^^^ support.function.builtin.mirl
+#                    ^^^ storage.type.primitive.mirl
+    ret(w);
+#   ^^^ support.function.builtin.mirl
+#       ^ variable.other.mirl
+}
